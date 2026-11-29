@@ -2,8 +2,7 @@
     [string]$ProjectRoot,
     [string]$out,
     [switch]$ru,
-    [switch]$i,
-    [Alias("interactive")]
+    [Alias("i")]
     [switch]$Interactive
 )
 
@@ -36,7 +35,6 @@ $L_EN = @{
     configSaved   = "Configuration saved!"
     configFound   = "Found configuration file"
     exeNotFound   = "BriefMaker.exe not found at"
-    or            = "or"
 }
 
 $L_RU = @{
@@ -60,7 +58,6 @@ $L_RU = @{
     configSaved   = "Конфигурация сохранена!"
     configFound   = "Найден файл конфигурации"
     exeNotFound   = "BriefMaker.exe не найден по пути"
-    or            = "или"
 }
 
 # ==========================================
@@ -104,11 +101,11 @@ function Invoke-Interactive {
         if ([string]::IsNullOrWhiteSpace($answer)) { $answer = $defaultRoot }
         $resolved = (Resolve-Path $answer -ErrorAction SilentlyContinue).Path
         if (-not $resolved -or -not (Test-Path $resolved)) {
-            Write-Host "  ⚠ $($L.pathNotExist): $answer" -ForegroundColor Yellow
+            Write-Host "  ! $($L.pathNotExist): $answer" -ForegroundColor Yellow
             continue
         }
         if (Test-ProtectedDir $resolved) {
-            Write-Host "  ⚠ $($L.pathProtected): $resolved" -ForegroundColor Yellow
+            Write-Host "  ! $($L.pathProtected): $resolved" -ForegroundColor Yellow
             continue
         }
         $finalRoot = $resolved
@@ -125,7 +122,7 @@ function Invoke-Interactive {
         $answer = Read-Host "$($L.chooseMode) [$defaultMode]"
         if ([string]::IsNullOrWhiteSpace($answer)) { $answer = $defaultMode }
         if ($answer -eq "1" -or $answer -eq "2") { $mode = $answer; break }
-        Write-Host "  ⚠ $($L.invalidChoice)" -ForegroundColor Yellow
+        Write-Host "  ! $($L.invalidChoice)" -ForegroundColor Yellow
     }
     
     # 3. Путь для зеркала
@@ -141,13 +138,13 @@ function Invoke-Interactive {
                 $resolved = Join-Path $finalRoot $answer
             }
             if (Test-ProtectedDir $resolved) {
-                Write-Host "  ⚠ $($L.pathProtected): $resolved" -ForegroundColor Yellow
+                Write-Host "  ! $($L.pathProtected): $resolved" -ForegroundColor Yellow
                 continue
             }
             $finalOut = $resolved
             if (-not (Test-Path $finalOut)) {
                 New-Item -ItemType Directory -Path $finalOut -Force | Out-Null
-                Write-Host "  ✓ $($L.dirCreated): $finalOut" -ForegroundColor Green
+                Write-Host "  + $($L.dirCreated): $finalOut" -ForegroundColor Green
             }
             break
         }
@@ -159,7 +156,7 @@ function Invoke-Interactive {
         $answer = Read-Host "$($L.askLang) [$defaultLang]"
         if ([string]::IsNullOrWhiteSpace($answer)) { $answer = $defaultLang }
         if ($answer -eq "en" -or $answer -eq "ru") { $finalLang = $answer; break }
-        Write-Host "  ⚠ $($L.invalidChoice)" -ForegroundColor Yellow
+        Write-Host "  ! $($L.invalidChoice)" -ForegroundColor Yellow
     }
     
     # 5. Сохранение конфига
@@ -183,9 +180,6 @@ function Invoke-Interactive {
 # ==========================================
 # MAIN
 # ==========================================
-
-# Флаг -i
-$isInteractiveFlag = $i.IsPresent -or $Interactive.IsPresent
 
 # Чтение конфига (всегда)
 $config = $null
@@ -211,6 +205,9 @@ $saveNewConfig = $false
 $extensions = @(".c", ".cpp", ".cc", ".h", ".hpp", ".js", ".jsx", ".ts")
 $ignoreDirs = @("node_modules", "build", "out", "old", "libs", ".git", ".briefs", ".vs", ".vscode")
 
+# Флаг -i / -Interactive
+$isInteractiveFlag = $Interactive.IsPresent
+
 $needsInteractive = $isInteractiveFlag -or (-not $config -and -not $ProjectRoot)
 
 if ($needsInteractive) {
@@ -224,7 +221,6 @@ if ($needsInteractive) {
     $ignoreDirs = $result.ignore
 }
 elseif ($config -and $config.root) {
-    # Тихий режим с конфигом
     if ($config.root -eq ".") {
         $finalRoot = Split-Path -Parent $configPath
     } else {
@@ -242,7 +238,6 @@ elseif ($config -and $config.root) {
     if ($config.ignore) { $ignoreDirs = $config.ignore | ForEach-Object { $_.Trim() } }
 }
 elseif ($ProjectRoot) {
-    # Тихий режим с root из CLI
     $finalRoot = (Resolve-Path $ProjectRoot -ErrorAction SilentlyContinue).Path
 }
 
