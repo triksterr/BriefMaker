@@ -4,22 +4,31 @@
 Завершена: 
 
 ## Состояние
-Тестирование: шаг 1 (Worker) завершён, build/test Debug/Release зелёные, parity JS/C++ проходит на всех golden-кейсах; ожидает ревьюера (шаг 2).
+Тестирование (повторно): замечания ревьюера исправлены, build/test Debug/Release зелёные, parity JS/C++ проходит на всех golden-кейсах; ожидает повторного ревью (шаг 2).
 
 ## Контроль
 [x] Шаг 1 (Worker): build/test зелёные, критерии готовности выполнены
 [ ] Шаг 2 (Reviewer): ревью пройдено, отчёт ниже
-[ ] Итоговый коммит задачи: `<hash>` (сообщение: `T-004: ...`)
+[ ] Итоговый коммит задачи: `<hash>` (сообщение: `T-004: ...`), промежуточные: `d6bb1fc` и фикс P2
 [x] `doc/file_structure.md` обновлён
 Проверил: Alex
 
 ## Ревью (шаг 2)
-Вердикт: <принято / требует доработки>
-Проверено: <diff, scope, паритет, тесты>
-Команды:
-`scripts/build.bat <Debug|Release>` → `<результат>`
-`scripts/test.bat <Debug|Release>` → `<результат>`
-Замечания: <[P1/P2/P3] файл:строка — суть; или «критичных замечаний нет»>
+Вердикт (первый проход): требует доработки → после исправлений ожидает повторного ревью.
+Проверено (первый проход): перенос логики T-003/T-009, паритет на 18 кейсах EN/RU, JS-функциональность, комментарии, прогоны build/test/PVS/MSBuild.
+Команды (первый проход):
+`scripts/build.bat Debug` → `EXIT=0`
+`scripts/build.bat Release` → `EXIT=0`
+`scripts/test.bat Debug` → `EXIT=0` (76/76)
+`scripts/test.bat Release` → `EXIT=0` (76/76)
+`scripts/pvs_check.bat Release` → `EXIT=0`, замечаний по `src/main.cpp`: 0
+`msbuild BriefMaker.sln /p:Configuration=Release /p:Platform=x64` → `EXIT=0`
+Замечания (первый проход):
+- `[P2]` `js/briefmaker.js` (`hasQualifiedFunctionName`): JS-грамматика tree-sitter-cpp разбирает `LRESULT CALLBACK WndProc(...)` как `qualified_identifier` с MISSING-узлом `::`; свободная функция ошибочно классифицировалась как метод. Исправлено: учитывается только реальный (не MISSING) разделитель `::`; добавлен golden-кейс `namespace winapi { LRESULT CALLBACK WndProc(...); }` в `tests/cases/edge_cases.h` + эталоны EN/RU.
+- `[P3]` `build/` и `doc/file_structure.txt`: временные артефакты Worker попадали в структуру. Исправлено: временные файлы удалены, структура перегенерирована.
+- `[P3]` `tasks/!TODO.md`: изменение статуса по протоколу (административное, согласовано с Alex).
+- `[P3]` `tests/cases/js_comments.js`: переименован комментарий внутри тела сеттера, чтобы название не вводило в заблуждение.
+- `[P3]` список файлов в логе дополнен (включая сам лог).
 
 ## Примечания
 
@@ -46,5 +55,14 @@
 Отступления от ТЗ: нет.
 Открытые вопросы: нет.
 Предложение следующего шага: шаг 2 — ревьюер.
+
+2026-12-27, сессия 1 (доработка после ревью — Worker)
+Сделано:
+- `hasQualifiedFunctionName` в `js/briefmaker.js` теперь требует реальный `::` (не MISSING) внутри `qualified_identifier`.
+- Добавлен golden-кейс namespace-scope `LRESULT CALLBACK WndProc` в `tests/cases/edge_cases.h`, эталоны EN/RU обновлены.
+- Переименован комментарий внутри тела сеттера в `tests/cases/js_comments.js` (не привязывается — проверка намеренная).
+- Удалены временные файлы из `build/`, `doc/file_structure.md/.txt` перегенерированы.
+- В список файлов добавлены `js/briefmaker.js`, `scripts/run_tests.ps1`, `tests/cases/**`, `tests/expected/**`, `tasks/T-004-js-parity-log.md` и др.
+Команды: `scripts/test.bat Debug` → `EXIT=0` (76/76), `scripts/test.bat Release` → `EXIT=0` (76/76), `node --check js/briefmaker.js` → `EXIT=0`.
 
 ---

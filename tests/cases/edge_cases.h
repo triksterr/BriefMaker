@@ -27,3 +27,9 @@ class MultiLineTemplate
 public:
     T value = {};
 };
+
+namespace winapi
+{
+//! Обработчик окна в namespace (WinAPI-паттерн CALLBACK).
+LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+}

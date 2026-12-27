@@ -38,3 +38,7 @@ Lines: 25 - 29
 ## Field: MultiLineTemplate::T value = {};
 Line: 28
 
+# Function: winapi::LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+Обработчик окна в namespace (WinAPI-паттерн CALLBACK).
+Line: 34
+

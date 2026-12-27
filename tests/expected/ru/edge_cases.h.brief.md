@@ -38,3 +38,7 @@ Doxygen-комментарий в стиле //! перед функцией.
 ## Поле: MultiLineTemplate::T value = {};
 Стр: 28
 
+# Функция: winapi::LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+Обработчик окна в namespace (WinAPI-паттерн CALLBACK).
+Стр: 34
+

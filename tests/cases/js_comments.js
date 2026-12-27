@@ -55,7 +55,7 @@ class CommentedJs {
         return this.name;
     }
 
-    set title(value) { // Хвостовой комментарий сеттера.
+    set title(value) { // Комментарий внутри тела (не должен привязываться).
         this.name = value;
     }
 

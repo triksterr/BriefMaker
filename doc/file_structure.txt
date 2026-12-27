@@ -90,11 +90,6 @@ C:.
 |   |   BriefMaker.vcxproj.filters
 |   |   CMakeCache.txt
 |   |   cmake_install.cmake
-|   |   inspect_ast.js
-|   |   patch_js_1.py
-|   |   patch_js_2.py
-|   |   patch_js_3.py
-|   |   patch_js_4.py
 |   |   tree-sitter-core.vcxproj
 |   |   tree-sitter-core.vcxproj.filters
 |   |   tree-sitter-cpp.vcxproj
@@ -233,47 +228,6 @@ C:.
 |   |       tree-sitter-javascript.lib
 |   |       tree-sitter-javascript.pdb
 |   |       
-|   +---js_probe
-|   |   +---en
-|   |   |   |   comments.cpp.brief.md
-|   |   |   |   comments.h.brief.md
-|   |   |   |   ctor_initializers.cpp.brief.md
-|   |   |   |   ctor_initializers.h.brief.md
-|   |   |   |   edge_cases.h.brief.md
-|   |   |   |   structures.cpp.brief.md
-|   |   |   |   structures.h.brief.md
-|   |   |   |   
-|   |   |   \---mylogger
-|   |   |           BlockBuffer.h.brief.md
-|   |   |           ClipboardMonitor.cpp.brief.md
-|   |   |           EventQueue.h.brief.md
-|   |   |           KeyboardHook.h.brief.md
-|   |   |           KeyConverter.h.brief.md
-|   |   |           LogFile.cpp.brief.md
-|   |   |           LogFile.h.brief.md
-|   |   |           LogPath.h.brief.md
-|   |   |           WriterCore.h.brief.md
-|   |   |           
-|   |   \---ru
-|   |       |   comments.cpp.brief.md
-|   |       |   comments.h.brief.md
-|   |       |   ctor_initializers.cpp.brief.md
-|   |       |   ctor_initializers.h.brief.md
-|   |       |   edge_cases.h.brief.md
-|   |       |   structures.cpp.brief.md
-|   |       |   structures.h.brief.md
-|   |       |   
-|   |       \---mylogger
-|   |               BlockBuffer.h.brief.md
-|   |               ClipboardMonitor.cpp.brief.md
-|   |               EventQueue.h.brief.md
-|   |               KeyboardHook.h.brief.md
-|   |               KeyConverter.h.brief.md
-|   |               LogFile.cpp.brief.md
-|   |               LogFile.h.brief.md
-|   |               LogPath.h.brief.md
-|   |               WriterCore.h.brief.md
-|   |               
 |   +---logs
 |   |       build_Debug.log
 |   |       build_Release.log

@@ -200,7 +200,14 @@ function cleanRawCommentLine(rawLine) {
 function hasQualifiedFunctionName(node) {
     if (node.type === 'function_declarator') {
         for (let i = 0; i < node.childCount; i++) {
-            if (node.child(i).type === 'qualified_identifier') return true;
+            const child = node.child(i);
+            if (child.type !== 'qualified_identifier') continue;
+            // В JS-биндинге качество разбора может давать qualified_identifier
+            // с MISSING-разделителем :: (например, CALLBACK WndProc).
+            for (let j = 0; j < child.childCount; j++) {
+                const part = child.child(j);
+                if (part.type === '::' && !part.isMissing) return true;
+            }
         }
         return false;
     }
