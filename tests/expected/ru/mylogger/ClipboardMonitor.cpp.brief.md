@@ -60,7 +60,7 @@ owner: Окно-владелец (может быть nullptr).
 # Функция: mylogger::bool isClipboardExcludedByHistoryFlag(std::uint32_t value) noexcept
 Стр: 248 - 251
 
-## Метод: mylogger::ClipboardDeduplicator::ClipboardDeduplicator(std::size_t maxEntries) : m_maxEntries(maxEntries)
+## Метод: mylogger::ClipboardDeduplicator::ClipboardDeduplicator(std::size_t maxEntries)
 Стр: 253 - 256
 
 ## Метод: mylogger::bool ClipboardDeduplicator::contains(std::wstring_view text) const
@@ -75,7 +75,7 @@ owner: Окно-владелец (может быть nullptr).
 ## Метод: mylogger::std::size_t ClipboardDeduplicator::size() const noexcept
 Стр: 301 - 304
 
-## Метод: mylogger::ClipboardMonitor::ClipboardMonitor( LogWriter& writer, std::size_t maxEntries, bool secretProtectionEnabled) : m_writer(writer) , m_secretProtectionEnabled(secretProtectionEnabled) , m_dedup(maxEntries)
+## Метод: mylogger::ClipboardMonitor::ClipboardMonitor( LogWriter& writer, std::size_t maxEntries, bool secretProtectionEnabled)
 Стр: 306 - 314
 
 ## Метод: mylogger::ClipboardMonitor::~ClipboardMonitor()

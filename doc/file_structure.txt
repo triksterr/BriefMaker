@@ -51,7 +51,7 @@ C:.
 |       |       12ca6c09-aae4-4a22-a85b-f7ea474ff3be.vsidx
 |       |       36031b37-cba7-47a7-a888-4475c824c11e.vsidx
 |       |       73a9684c-5387-487f-814b-8a08a470c4e3.vsidx
-|       |       b5a79d9e-7d14-4fe4-940b-dbb50e838bc0.vsidx
+|       |       dcfa0c0e-4579-4ac7-95fb-11ff52512725.vsidx
 |       |       e348a69c-c1d5-47d4-adc0-babcbbac914b.vsidx
 |       |       
 |       \---v17
@@ -98,6 +98,7 @@ C:.
 |   |   patch_main_5.py
 |   |   patch_main_6.py
 |   |   patch_main_7.py
+|   |   patch_main_8.py
 |   |   tree-sitter-core.vcxproj
 |   |   tree-sitter-core.vcxproj.filters
 |   |   tree-sitter-cpp.vcxproj
@@ -248,6 +249,7 @@ C:.
 |   |       test_Release.log
 |   |       
 |   +---probe
+|   |       App.cpp.brief.md
 |   |       App.h.brief.md
 |   |       BlockBuffer.h.brief.md
 |   |       ClipboardMonitor.cpp.brief.md
@@ -279,6 +281,8 @@ C:.
 |   |   |   +---en
 |   |   |   |   |   comments.cpp.brief.md
 |   |   |   |   |   comments.h.brief.md
+|   |   |   |   |   ctor_initializers.cpp.brief.md
+|   |   |   |   |   ctor_initializers.h.brief.md
 |   |   |   |   |   edge_cases.h.brief.md
 |   |   |   |   |   structures.cpp.brief.md
 |   |   |   |   |   structures.h.brief.md
@@ -297,6 +301,8 @@ C:.
 |   |   |   \---ru
 |   |   |       |   comments.cpp.brief.md
 |   |   |       |   comments.h.brief.md
+|   |   |       |   ctor_initializers.cpp.brief.md
+|   |   |       |   ctor_initializers.h.brief.md
 |   |   |       |   edge_cases.h.brief.md
 |   |   |       |   structures.cpp.brief.md
 |   |   |       |   structures.h.brief.md
@@ -430,6 +436,7 @@ C:.
 |   |       |   +---Debug
 |   |       |   |   |   BriefMaker.exe.recipe
 |   |       |   |   |   BriefMaker.ilk
+|   |       |   |   |   BriefMaker.log
 |   |       |   |   |   main.obj
 |   |       |   |   |   vc143.pdb
 |   |       |   |   |   
@@ -2377,6 +2384,8 @@ C:.
 |   |   T-003-fix-cpp-comments.md
 |   |   T-004-js-parity-log.md
 |   |   T-004-js-parity.md
+|   |   T-009-ctor-initializers-log.md
+|   |   T-009-ctor-initializers.md
 |   |   _log-template.md
 |   |   _task-template.md
 |   |   _todo-template.md
@@ -2401,6 +2410,8 @@ C:.
 |   +---cases
 |   |   |   comments.cpp
 |   |   |   comments.h
+|   |   |   ctor_initializers.cpp
+|   |   |   ctor_initializers.h
 |   |   |   edge_cases.h
 |   |   |   structures.cpp
 |   |   |   structures.h
@@ -2420,6 +2431,8 @@ C:.
 |   |   +---en
 |   |   |   |   comments.cpp.brief.md
 |   |   |   |   comments.h.brief.md
+|   |   |   |   ctor_initializers.cpp.brief.md
+|   |   |   |   ctor_initializers.h.brief.md
 |   |   |   |   edge_cases.h.brief.md
 |   |   |   |   structures.cpp.brief.md
 |   |   |   |   structures.h.brief.md
@@ -2438,6 +2451,8 @@ C:.
 |   |   \---ru
 |   |       |   comments.cpp.brief.md
 |   |       |   comments.h.brief.md
+|   |       |   ctor_initializers.cpp.brief.md
+|   |       |   ctor_initializers.h.brief.md
 |   |       |   edge_cases.h.brief.md
 |   |       |   structures.cpp.brief.md
 |   |       |   structures.h.brief.md

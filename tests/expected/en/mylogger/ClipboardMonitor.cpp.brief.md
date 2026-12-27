@@ -60,7 +60,7 @@ Lines: 223 - 246
 # Function: mylogger::bool isClipboardExcludedByHistoryFlag(std::uint32_t value) noexcept
 Lines: 248 - 251
 
-## Method: mylogger::ClipboardDeduplicator::ClipboardDeduplicator(std::size_t maxEntries) : m_maxEntries(maxEntries)
+## Method: mylogger::ClipboardDeduplicator::ClipboardDeduplicator(std::size_t maxEntries)
 Lines: 253 - 256
 
 ## Method: mylogger::bool ClipboardDeduplicator::contains(std::wstring_view text) const
@@ -75,7 +75,7 @@ Lines: 296 - 299
 ## Method: mylogger::std::size_t ClipboardDeduplicator::size() const noexcept
 Lines: 301 - 304
 
-## Method: mylogger::ClipboardMonitor::ClipboardMonitor( LogWriter& writer, std::size_t maxEntries, bool secretProtectionEnabled) : m_writer(writer) , m_secretProtectionEnabled(secretProtectionEnabled) , m_dedup(maxEntries)
+## Method: mylogger::ClipboardMonitor::ClipboardMonitor( LogWriter& writer, std::size_t maxEntries, bool secretProtectionEnabled)
 Lines: 306 - 314
 
 ## Method: mylogger::ClipboardMonitor::~ClipboardMonitor()

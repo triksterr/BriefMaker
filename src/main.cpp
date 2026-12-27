@@ -805,8 +805,10 @@ public:
 			{
 				TSNode child = ts_node_child(node, i);
 				const char* childType = ts_node_type(child);
+				// Обрезаем сигнатуру по телу или списку инициализации конструктора.
 				if(strcmp(childType, "compound_statement") == 0 ||
-					strcmp(childType, "try_statement") == 0)
+					strcmp(childType, "try_statement") == 0 ||
+					strcmp(childType, "field_initializer_list") == 0)
 				{
 					body = child;
 					break;

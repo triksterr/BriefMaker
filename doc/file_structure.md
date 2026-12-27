@@ -1301,6 +1301,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   |   T-003-fix-cpp-comments.md
 |   |   T-004-js-parity-log.md
 |   |   T-004-js-parity.md
+|   |   T-009-ctor-initializers-log.md
+|   |   T-009-ctor-initializers.md
 |   |   _log-template.md						# [RO]
 |   |   _task-template.md						# [RO]
 |   |   _todo-template.md						# [RO]
@@ -1325,6 +1327,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   +---cases
 |   |   |   comments.cpp
 |   |   |   comments.h
+|   |   |   ctor_initializers.cpp
+|   |   |   ctor_initializers.h
 |   |   |   edge_cases.h
 |   |   |   structures.cpp
 |   |   |   structures.h
@@ -1344,6 +1348,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   |   +---en
 |   |   |   |   comments.cpp.brief.md
 |   |   |   |   comments.h.brief.md
+|   |   |   |   ctor_initializers.cpp.brief.md
+|   |   |   |   ctor_initializers.h.brief.md
 |   |   |   |   edge_cases.h.brief.md
 |   |   |   |   structures.cpp.brief.md
 |   |   |   |   structures.h.brief.md
@@ -1362,6 +1368,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   |   +---ru
 |   |       |   comments.cpp.brief.md
 |   |       |   comments.h.brief.md
+|   |       |   ctor_initializers.cpp.brief.md
+|   |       |   ctor_initializers.h.brief.md
 |   |       |   edge_cases.h.brief.md
 |   |       |   structures.cpp.brief.md
 |   |       |   structures.h.brief.md
