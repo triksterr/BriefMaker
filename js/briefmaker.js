@@ -196,6 +196,15 @@ function cleanRawCommentLine(rawLine) {
     return l;
 }
 
+/** @brief Рекурсивно ищет реальный (не MISSING) разделитель `::`. */
+function hasRealQualifiedSeparator(node) {
+    if (node.type === '::' && !node.isMissing) return true;
+    for (let i = 0; i < node.childCount; i++) {
+        if (hasRealQualifiedSeparator(node.child(i))) return true;
+    }
+    return false;
+}
+
 /** @brief Проверяет, что имя функции/метода квалифицировано через `::`. */
 function hasQualifiedFunctionName(node) {
     if (node.type === 'function_declarator') {
@@ -203,11 +212,9 @@ function hasQualifiedFunctionName(node) {
             const child = node.child(i);
             if (child.type !== 'qualified_identifier') continue;
             // В JS-биндинге качество разбора может давать qualified_identifier
-            // с MISSING-разделителем :: (например, CALLBACK WndProc).
-            for (let j = 0; j < child.childCount; j++) {
-                const part = child.child(j);
-                if (part.type === '::' && !part.isMissing) return true;
-            }
+            // с MISSING-разделителем :: (например, CALLBACK WndProc);
+            // настоящий :: может находиться во вложенном qualified_identifier.
+            if (hasRealQualifiedSeparator(child)) return true;
         }
         return false;
     }

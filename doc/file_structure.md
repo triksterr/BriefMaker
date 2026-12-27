@@ -1325,6 +1325,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   |   test_js.js.brief.md
 |   |   
 |   +---cases
+|   |   |   callback_scope.cpp
+|   |   |   callback_scope.h
 |   |   |   comments.cpp
 |   |   |   comments.h
 |   |   |   ctor_initializers.cpp
@@ -1348,6 +1350,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   |           
 |   +---expected
 |   |   +---en
+|   |   |   |   callback_scope.cpp.brief.md
+|   |   |   |   callback_scope.h.brief.md
 |   |   |   |   comments.cpp.brief.md
 |   |   |   |   comments.h.brief.md
 |   |   |   |   ctor_initializers.cpp.brief.md
@@ -1370,6 +1374,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   |   |           WriterCore.h.brief.md
 |   |   |           
 |   |   +---ru
+|   |       |   callback_scope.cpp.brief.md
+|   |       |   callback_scope.h.brief.md
 |   |       |   comments.cpp.brief.md
 |   |       |   comments.h.brief.md
 |   |       |   ctor_initializers.cpp.brief.md
