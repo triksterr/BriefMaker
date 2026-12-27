@@ -39,16 +39,10 @@
 
 ---
 
-Активная задача: T-002-pvs-fixes
+Активная задача: T-003-fix-cpp-comments
 
 ## Реестр
-[?] T-002-pvs-fixes | P1 | Исправление 13 замечаний PVS-Studio по src/main.cpp | зависит: T-001-harness-setup | тест: +
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes.md
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes-log.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes-log.md
-
-[ ] T-003-fix-cpp-comments | P1 | Исправление C++: комментарии, namespace, шаблоны, enum + комментарии в коде + golden-тесты | зависит: T-002-pvs-fixes | тест: -
+[?] T-003-fix-cpp-comments | P1 | Исправление C++: комментарии, namespace, шаблоны, enum + комментарии в коде + golden-тесты | зависит: T-002-pvs-fixes | тест: +
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments.md
 //link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments.md
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments-log.md
@@ -68,3 +62,4 @@ file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
 
 ## Архив
 [x] T-001-harness-setup | P1 | Харнес, проектная обвязка и система задач | зависит: - | тест: + | Завершена: 27.12.2026
+[x] T-002-pvs-fixes | P1 | Исправление 13 замечаний PVS-Studio по src/main.cpp | выполнена: 2026-12-27

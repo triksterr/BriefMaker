@@ -9,7 +9,7 @@
 ## Контроль
 [x] Шаг 1 (Worker): build/test зелёные, критерии готовности выполнены
 [x] Шаг 2 (Reviewer): ревью пройдено, отчёт ниже
-[ ] Коммит: `<hash>` (сообщение: `...`) — ожидает подтверждения Alex
+[x] Итоговый коммит задачи: `893d4f1` (сообщение: `T-003: fix C++ comment extraction, namespaces, templates and enums with golden tests`)
 [x] `doc/file_structure.md` обновлён (новые файлы `tests/cases/**`, `tests/expected/**`)
 Проверил: Alex
 
@@ -76,5 +76,12 @@
 Сделано: повторное независимое ревью субагентом `reviewer` (та же сессия); проверены исправления P2/P3, запущены build/test Debug/Release (`EXIT=0`, 32/32), `pvs_check.bat Release` (0 замечаний по `src/main.cpp`), `msbuild BriefMaker.sln /p:Configuration=Release /p:Platform=x64` (`EXIT=0`). Вердикт: принято, критичных замечаний нет.
 Неблокирующие P3 на будущее: уточнить комментарий к `Comment::used` (теперь помечает и ведущие); комментарий между `template <...>` и объявлением игнорируется.
 Статус: `[~] → [?]` (ожидает подтверждения/приёмки Alex).
+
+2026-12-27, сессия 1 (коммиты)
+Сделано:
+- `475da37` — `harness: require atomic commits and chat progress notes` (правила атомарных коммитов и комментирования шагов).
+- `893d4f1` — `T-003: fix C++ comment extraction, namespaces, templates and enums with golden tests` (итоговый коммит задачи T-003).
+Пользовательская правка `doc/todo.md` в коммиты не включена.
+Открытые вопросы: подтверждение Alex и перевод T-003 в `[x]` с архивированием.
 
 ---
