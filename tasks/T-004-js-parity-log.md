@@ -72,4 +72,14 @@
 P3 на будущее: file-scope golden для `LRESULT CALLBACK`; комментарий между частями split-объявления `static LRESULT CALLBACK` может ломать склейку; различие версий грамматики tree-sitter-cpp.
 Статус: `[~] → [?]` (ожидает подтверждения/приёмки Alex).
 
+2026-12-27, сессия 1 (после ревью — повторная проверка на реальных файлах)
+Сделано:
+- Проведено побайтовое сравнение вывода C++ и JS на всех поддерживаемых расширениях (`.cpp`, `.h`, `.hpp`, `.cc`, `.js`, `.jsx`, `.ts`), EN + RU: golden-кейсы `tests/cases`, реальные исходники `mylogger/src`, временные образцы для `.hpp`/`.cc`/`.jsx`/`.ts`.
+- Найдено и исправлено 4 расхождения (EN/RU) в `mylogger/src/KeyboardHook.cpp` и `mylogger/src/MouseHook.cpp`: out-of-class `LRESULT CALLBACK Class::hookProc(...)` в JS классифицировался как Функция. Причина: `qualified_identifier` с MISSING `::` на внешнем уровне и настоящим `::` во вложенном `name`. Исправлено: рекурсивный поиск реального `::` (`hasRealQualifiedSeparator`).
+- Добавлены golden-кейсы `tests/cases/callback_scope.h` и `callback_scope.cpp` (CALLBACK в классе, в namespace, на файловом уровне, определения вне класса) + эталоны EN/RU.
+- Итоговое сравнение: 120/120 совпадений (EN+RU), 0 расхождений; расширения: .cc 2, .cpp 48, .h 60, .hpp 2, .js 4, .jsx 2, .ts 2.
+- `scripts/test.bat Debug/Release` → 84/84 PASS.
+- Временные файлы сравнения удалены, `doc/file_structure.md/.txt` перегенерированы.
+Коммит исправления: `7356590`.
+
 ---
