@@ -39,23 +39,20 @@
 
 ---
 
-Активная задача: T-004-js-parity
+Активная задача: -
 
 ## Реестр
-[?] T-004-js-parity | P1 | Синхронизация JS-версии с C++, комментарии в коде и parity-тесты | зависит: T-003-fix-cpp-comments | тест: +
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
 
 ## Долгосрочные идеи (P3)
 [ ] T-005-config-save-issues | P3 | Новый new-config.bat / сохранение .briefmaker.json в all-briefs.ps1 (BOM, абсолютный root, интерактивный ввод) | зависит: T-004-js-parity | тест: - | создана: 2026-12-27
 [ ] T-006-note-doxygen | P3 | Поддержка @note/@warning и других Doxygen-тегов в брифах | зависит: T-004-js-parity | тест: - | создана: 2026-12-26
 [ ] T-007-signature-whitespace | P3 | Косметика многострочных сигнатур: лишние пробелы после схлопывания | зависит: T-003-fix-cpp-comments | тест: - | создана: 2026-12-26
-[ ] T-008-release-docs | P3 | Актуализация README и описания формата брифа после исправлений | зависит: T-004-js-parity | тест: - | создана: 2026-12-26
+[ ] T-010-jsdoc-types | P3 | Поддержка JSDoc-типов `@param {type} name` и `@returns` в C++ и JS версиях | зависит: T-004-js-parity | тест: - | создана: 2026-12-27
 
 ## Архив
 [x] T-001-harness-setup | P1 | Харнес, проектная обвязка и система задач | зависит: - | тест: + | Завершена: 27.12.2026
 [x] T-002-pvs-fixes | P1 | Исправление 13 замечаний PVS-Studio по src/main.cpp | выполнена: 2026-12-27
 [x] T-003-fix-cpp-comments | P1 | Исправление C++: комментарии, namespace, шаблоны, enum + комментарии в коде + golden-тесты | выполнена: 2026-12-27
 [x] T-009-ctor-initializers | P2 | Исключение списка инициализации конструктора из сигнатуры брифа | выполнена: 2026-12-27
+[x] T-004-js-parity | P1 | Синхронизация JS-версии с C++, комментарии в коде и parity-тесты | выполнена: 2026-12-27
+[x] T-008-release-docs | P3 | Актуализация README и описания формата брифа после исправлений | выполнена: 2026-12-27

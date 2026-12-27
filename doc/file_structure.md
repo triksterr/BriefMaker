@@ -1297,8 +1297,6 @@ C:/Users/Alex/Documents/prog/BriefMaker
 +---tasks
 |   |   !TODO.md
 |   |   README.md								# [RO]
-|   |   T-004-js-parity-log.md
-|   |   T-004-js-parity.md
 |   |   _log-template.md						# [RO]
 |   |   _task-template.md						# [RO]
 |   |   _todo-template.md						# [RO]
@@ -1311,6 +1309,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |           T-002-pvs-fixes.md
 |           T-003-fix-cpp-comments-log.md
 |           T-003-fix-cpp-comments.md
+|           T-004-js-parity-log.md
+|           T-004-js-parity.md
 |           T-009-ctor-initializers-log.md
 |           T-009-ctor-initializers.md
 |           

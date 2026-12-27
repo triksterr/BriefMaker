@@ -48,11 +48,11 @@ C:.
 |   |   
 |   \---BriefMaker
 |       +---FileContentIndex
-|       |       12ca6c09-aae4-4a22-a85b-f7ea474ff3be.vsidx
-|       |       36031b37-cba7-47a7-a888-4475c824c11e.vsidx
-|       |       73a9684c-5387-487f-814b-8a08a470c4e3.vsidx
-|       |       dcfa0c0e-4579-4ac7-95fb-11ff52512725.vsidx
-|       |       e348a69c-c1d5-47d4-adc0-babcbbac914b.vsidx
+|       |       3c03ddb0-212c-4b8a-8f06-79666d16f4dc.vsidx
+|       |       c91b4089-4050-4ff4-941f-91848e7cf00d.vsidx
+|       |       de5290b6-332b-4baf-9c56-7c0896e183d5.vsidx
+|       |       dfb5d5ae-9f60-4113-9a37-c22a0c4a60ad.vsidx
+|       |       fa2e2391-29c9-4121-a44d-e99c5cc510a9.vsidx
 |       |       
 |       \---v17
 |           |   Browse.VC.db
@@ -61,8 +61,6 @@ C:.
 |           |   DocumentLayout.backup.json
 |           |   DocumentLayout.json
 |           |   Solution.VC.db
-|           |   Solution.VC.db-shm
-|           |   Solution.VC.db-wal
 |           |   workspaceFileList.bin
 |           |   
 |           +---ipch
@@ -2310,8 +2308,6 @@ C:.
 +---tasks
 |   |   !TODO.md
 |   |   README.md
-|   |   T-004-js-parity-log.md
-|   |   T-004-js-parity.md
 |   |   _log-template.md
 |   |   _task-template.md
 |   |   _todo-template.md
@@ -2324,6 +2320,8 @@ C:.
 |           T-002-pvs-fixes.md
 |           T-003-fix-cpp-comments-log.md
 |           T-003-fix-cpp-comments.md
+|           T-004-js-parity-log.md
+|           T-004-js-parity.md
 |           T-009-ctor-initializers-log.md
 |           T-009-ctor-initializers.md
 |           
