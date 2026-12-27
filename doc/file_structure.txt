@@ -90,6 +90,11 @@ C:.
 |   |   BriefMaker.vcxproj.filters
 |   |   CMakeCache.txt
 |   |   cmake_install.cmake
+|   |   inspect_ast.js
+|   |   patch_js_1.py
+|   |   patch_js_2.py
+|   |   patch_js_3.py
+|   |   patch_js_4.py
 |   |   tree-sitter-core.vcxproj
 |   |   tree-sitter-core.vcxproj.filters
 |   |   tree-sitter-cpp.vcxproj
@@ -228,6 +233,47 @@ C:.
 |   |       tree-sitter-javascript.lib
 |   |       tree-sitter-javascript.pdb
 |   |       
+|   +---js_probe
+|   |   +---en
+|   |   |   |   comments.cpp.brief.md
+|   |   |   |   comments.h.brief.md
+|   |   |   |   ctor_initializers.cpp.brief.md
+|   |   |   |   ctor_initializers.h.brief.md
+|   |   |   |   edge_cases.h.brief.md
+|   |   |   |   structures.cpp.brief.md
+|   |   |   |   structures.h.brief.md
+|   |   |   |   
+|   |   |   \---mylogger
+|   |   |           BlockBuffer.h.brief.md
+|   |   |           ClipboardMonitor.cpp.brief.md
+|   |   |           EventQueue.h.brief.md
+|   |   |           KeyboardHook.h.brief.md
+|   |   |           KeyConverter.h.brief.md
+|   |   |           LogFile.cpp.brief.md
+|   |   |           LogFile.h.brief.md
+|   |   |           LogPath.h.brief.md
+|   |   |           WriterCore.h.brief.md
+|   |   |           
+|   |   \---ru
+|   |       |   comments.cpp.brief.md
+|   |       |   comments.h.brief.md
+|   |       |   ctor_initializers.cpp.brief.md
+|   |       |   ctor_initializers.h.brief.md
+|   |       |   edge_cases.h.brief.md
+|   |       |   structures.cpp.brief.md
+|   |       |   structures.h.brief.md
+|   |       |   
+|   |       \---mylogger
+|   |               BlockBuffer.h.brief.md
+|   |               ClipboardMonitor.cpp.brief.md
+|   |               EventQueue.h.brief.md
+|   |               KeyboardHook.h.brief.md
+|   |               KeyConverter.h.brief.md
+|   |               LogFile.cpp.brief.md
+|   |               LogFile.h.brief.md
+|   |               LogPath.h.brief.md
+|   |               WriterCore.h.brief.md
+|   |               
 |   +---logs
 |   |       build_Debug.log
 |   |       build_Release.log
@@ -251,6 +297,102 @@ C:.
 |   |       tree-sitter-javascript.lib
 |   |       tree-sitter-javascript.pdb
 |   |       
+|   +---test_tmp
+|   |   +---cpp
+|   |   |       test_comments.cpp.brief.md
+|   |   |       
+|   |   +---golden
+|   |   |   +---en
+|   |   |   |   |   comments.cpp.brief.md
+|   |   |   |   |   comments.h.brief.md
+|   |   |   |   |   ctor_initializers.cpp.brief.md
+|   |   |   |   |   ctor_initializers.h.brief.md
+|   |   |   |   |   edge_cases.h.brief.md
+|   |   |   |   |   js_comments.js.brief.md
+|   |   |   |   |   js_structures.js.brief.md
+|   |   |   |   |   structures.cpp.brief.md
+|   |   |   |   |   structures.h.brief.md
+|   |   |   |   |   
+|   |   |   |   \---mylogger
+|   |   |   |           BlockBuffer.h.brief.md
+|   |   |   |           ClipboardMonitor.cpp.brief.md
+|   |   |   |           EventQueue.h.brief.md
+|   |   |   |           KeyboardHook.h.brief.md
+|   |   |   |           KeyConverter.h.brief.md
+|   |   |   |           LogFile.cpp.brief.md
+|   |   |   |           LogFile.h.brief.md
+|   |   |   |           LogPath.h.brief.md
+|   |   |   |           WriterCore.h.brief.md
+|   |   |   |           
+|   |   |   +---js_en
+|   |   |   |   |   comments.cpp.brief.md
+|   |   |   |   |   comments.h.brief.md
+|   |   |   |   |   ctor_initializers.cpp.brief.md
+|   |   |   |   |   ctor_initializers.h.brief.md
+|   |   |   |   |   edge_cases.h.brief.md
+|   |   |   |   |   js_comments.js.brief.md
+|   |   |   |   |   js_structures.js.brief.md
+|   |   |   |   |   structures.cpp.brief.md
+|   |   |   |   |   structures.h.brief.md
+|   |   |   |   |   
+|   |   |   |   \---mylogger
+|   |   |   |           BlockBuffer.h.brief.md
+|   |   |   |           ClipboardMonitor.cpp.brief.md
+|   |   |   |           EventQueue.h.brief.md
+|   |   |   |           KeyboardHook.h.brief.md
+|   |   |   |           KeyConverter.h.brief.md
+|   |   |   |           LogFile.cpp.brief.md
+|   |   |   |           LogFile.h.brief.md
+|   |   |   |           LogPath.h.brief.md
+|   |   |   |           WriterCore.h.brief.md
+|   |   |   |           
+|   |   |   +---js_ru
+|   |   |   |   |   comments.cpp.brief.md
+|   |   |   |   |   comments.h.brief.md
+|   |   |   |   |   ctor_initializers.cpp.brief.md
+|   |   |   |   |   ctor_initializers.h.brief.md
+|   |   |   |   |   edge_cases.h.brief.md
+|   |   |   |   |   js_comments.js.brief.md
+|   |   |   |   |   js_structures.js.brief.md
+|   |   |   |   |   structures.cpp.brief.md
+|   |   |   |   |   structures.h.brief.md
+|   |   |   |   |   
+|   |   |   |   \---mylogger
+|   |   |   |           BlockBuffer.h.brief.md
+|   |   |   |           ClipboardMonitor.cpp.brief.md
+|   |   |   |           EventQueue.h.brief.md
+|   |   |   |           KeyboardHook.h.brief.md
+|   |   |   |           KeyConverter.h.brief.md
+|   |   |   |           LogFile.cpp.brief.md
+|   |   |   |           LogFile.h.brief.md
+|   |   |   |           LogPath.h.brief.md
+|   |   |   |           WriterCore.h.brief.md
+|   |   |   |           
+|   |   |   \---ru
+|   |   |       |   comments.cpp.brief.md
+|   |   |       |   comments.h.brief.md
+|   |   |       |   ctor_initializers.cpp.brief.md
+|   |   |       |   ctor_initializers.h.brief.md
+|   |   |       |   edge_cases.h.brief.md
+|   |   |       |   js_comments.js.brief.md
+|   |   |       |   js_structures.js.brief.md
+|   |   |       |   structures.cpp.brief.md
+|   |   |       |   structures.h.brief.md
+|   |   |       |   
+|   |   |       \---mylogger
+|   |   |               BlockBuffer.h.brief.md
+|   |   |               ClipboardMonitor.cpp.brief.md
+|   |   |               EventQueue.h.brief.md
+|   |   |               KeyboardHook.h.brief.md
+|   |   |               KeyConverter.h.brief.md
+|   |   |               LogFile.cpp.brief.md
+|   |   |               LogFile.h.brief.md
+|   |   |               LogPath.h.brief.md
+|   |   |               WriterCore.h.brief.md
+|   |   |               
+|   |   \---js
+|   |           test_comments.cpp.brief.md
+|   |           
 |   +---tree-sitter-core.dir
 |   |   +---Debug
 |   |   |   |   lib.obj
@@ -2310,12 +2452,8 @@ C:.
 +---tasks
 |   |   !TODO.md
 |   |   README.md
-|   |   T-003-fix-cpp-comments-log.md
-|   |   T-003-fix-cpp-comments.md
 |   |   T-004-js-parity-log.md
 |   |   T-004-js-parity.md
-|   |   T-009-ctor-initializers-log.md
-|   |   T-009-ctor-initializers.md
 |   |   _log-template.md
 |   |   _task-template.md
 |   |   _todo-template.md
@@ -2326,6 +2464,10 @@ C:.
 |           T-001-harness-setup.md
 |           T-002-pvs-fixes-log.md
 |           T-002-pvs-fixes.md
+|           T-003-fix-cpp-comments-log.md
+|           T-003-fix-cpp-comments.md
+|           T-009-ctor-initializers-log.md
+|           T-009-ctor-initializers.md
 |           
 +---tests
 |   |   !tests.md
@@ -2343,6 +2485,8 @@ C:.
 |   |   |   ctor_initializers.cpp
 |   |   |   ctor_initializers.h
 |   |   |   edge_cases.h
+|   |   |   js_comments.js
+|   |   |   js_structures.js
 |   |   |   structures.cpp
 |   |   |   structures.h
 |   |   |   
@@ -2364,6 +2508,8 @@ C:.
 |   |   |   |   ctor_initializers.cpp.brief.md
 |   |   |   |   ctor_initializers.h.brief.md
 |   |   |   |   edge_cases.h.brief.md
+|   |   |   |   js_comments.js.brief.md
+|   |   |   |   js_structures.js.brief.md
 |   |   |   |   structures.cpp.brief.md
 |   |   |   |   structures.h.brief.md
 |   |   |   |   
@@ -2384,6 +2530,8 @@ C:.
 |   |       |   ctor_initializers.cpp.brief.md
 |   |       |   ctor_initializers.h.brief.md
 |   |       |   edge_cases.h.brief.md
+|   |       |   js_comments.js.brief.md
+|   |       |   js_structures.js.brief.md
 |   |       |   structures.cpp.brief.md
 |   |       |   structures.h.brief.md
 |   |       |   

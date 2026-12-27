@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+// @file briefmaker.js
+// Генератор структурных брифов BriefMaker (JS-версия): разбор C++ и JavaScript через Tree-sitter,
+// извлечение сущностей и комментариев, формирование Markdown-брифа.
+
 const fs = require('fs');
 const path = require('path');
 const Parser = require('tree-sitter');
@@ -18,6 +22,8 @@ const STRINGS_EN = {
     constantType: 'Constant',
     typeAliasType: 'TypeAlias',
     fieldType: 'Field',
+    enumType: 'Enum',
+    enumeratorType: 'Enumerator',
     getterType: 'Method (getter)',
     setterType: 'Method (setter)',
     lineSingle: 'Line: ',
@@ -40,6 +46,8 @@ const STRINGS_RU = {
     constantType: 'Константа',
     typeAliasType: 'Псевдоним типа',
     fieldType: 'Поле',
+    enumType: 'Перечисление',
+    enumeratorType: 'Элемент',
     getterType: 'Метод (геттер)',
     setterType: 'Метод (сеттер)',
     lineSingle: 'Стр: ',
@@ -56,6 +64,7 @@ const STRINGS_RU = {
 // ==========================================
 // УТИЛИТЫ
 // ==========================================
+/** @brief Читает файл в строку UTF-8 и снимает BOM. */
 function readFileToUtf8String(filePath) {
     let content = fs.readFileSync(filePath, 'utf8');
     if (content.charCodeAt(0) === 0xFEFF) {
@@ -64,10 +73,12 @@ function readFileToUtf8String(filePath) {
     return content;
 }
 
+/** @brief Удаляет пробельные символы по краям строки. */
 function trimString(s) {
     return s.trim();
 }
 
+/** @brief Схлопывает пробелы и отрезает инлайн-комментарии от сигнатуры. */
 function removeInlineCommentsFromSignature(rawSig) {
     let sig = rawSig.replace(/[\r\n]/g, ' ').replace(/\s+/g, ' ');
     let inString = false;
@@ -95,6 +106,7 @@ function removeInlineCommentsFromSignature(rawSig) {
     return trimString(sig);
 }
 
+/** @brief Очищает строку комментария от Doxygen-тегов и разделителей. */
 function cleanDoxygenLine(line, S) {
     const l = trimString(line);
     if (!l) return '';
@@ -112,6 +124,7 @@ function cleanDoxygenLine(line, S) {
     return l;
 }
 
+/** @brief Проверяет, является ли объявление функцией. */
 function isFunctionDeclaration(node) {
     for (let i = 0; i < node.childCount; i++) {
         const child = node.child(i);
@@ -125,17 +138,100 @@ function isFunctionDeclaration(node) {
     return false;
 }
 
+/** @brief Проверяет, что перед комментарием в его строке есть только пробелы. */
+function isLineStartOnlyWhitespace(code, pos) {
+    if (pos > code.length) return false;
+    let lineStart = pos;
+    while (lineStart > 0 && code[lineStart - 1] !== '\n') {
+        lineStart--;
+    }
+    for (let i = lineStart; i < pos; i++) {
+        const ch = code[i];
+        if (ch !== ' ' && ch !== '\t' && ch !== '\r') return false;
+    }
+    return true;
+}
+
+/** @brief Проверяет, что между концом сущности и комментарием только разделители. */
+function isCommentDirectlyAfterEntity(code, from, to) {
+    if (from > to || to > code.length) return false;
+    for (let i = from; i < to; i++) {
+        const ch = code[i];
+        if (ch !== ' ' && ch !== '\t' && ch !== '\r' && ch !== ';' && ch !== ',') {
+            return false;
+        }
+    }
+    return true;
+}
+
+/** @brief Снимает с одной строки комментария маркеры //, ///, блочных комментариев, * и <. */
+function cleanRawCommentLine(rawLine) {
+    let l = trimString(rawLine);
+    if (!l) return '';
+    if (l === '/**/' || l === '/*/' || l === '/*!*/' || l === '/***/') return '';
+
+    let stripAngle = false;
+    if (l.startsWith('///<') || l.startsWith('//!<') ||
+        l.startsWith('/**<') || l.startsWith('/*!<')) {
+        l = l.slice(4);
+        stripAngle = true;
+    } else if (l.startsWith('///') || l.startsWith('//!') ||
+        l.startsWith('/**') || l.startsWith('/*!')) {
+        l = l.slice(3);
+        stripAngle = true;
+    } else if (l.startsWith('//') || l.startsWith('/*')) {
+        l = l.slice(2);
+    }
+
+    if (l.endsWith('*/')) {
+        l = l.slice(0, -2);
+    }
+    l = trimString(l);
+    while (l.startsWith('*')) {
+        l = trimString(l.slice(1));
+    }
+    if (stripAngle && l.startsWith('<')) {
+        l = trimString(l.slice(1));
+    }
+    return l;
+}
+
+/** @brief Проверяет, что имя функции/метода квалифицировано через `::`. */
+function hasQualifiedFunctionName(node) {
+    if (node.type === 'function_declarator') {
+        for (let i = 0; i < node.childCount; i++) {
+            if (node.child(i).type === 'qualified_identifier') return true;
+        }
+        return false;
+    }
+    if (node.type === 'declaration' ||
+        node.type === 'field_declaration' ||
+        node.type === 'function_definition' ||
+        node.type === 'pointer_declarator' ||
+        node.type === 'reference_declarator' ||
+        node.type === 'template_declaration') {
+        for (let i = 0; i < node.childCount; i++) {
+            if (hasQualifiedFunctionName(node.child(i))) return true;
+        }
+    }
+    return false;
+}
+
 // ==========================================
 // ГЛАВНЫЙ КЛАСС-ПАРСЕР
 // ==========================================
+/** @brief Генератор брифов: обход AST, классификация сущностей и привязка комментариев. */
 class BriefGenerator {
+    /** @brief Конструктор с набором локализованных строк. */
     constructor(S) {
         this.S = S;
         this.entities = [];
         this.comments = [];
         this.code = '';
+        this.pendingDeclaration = null;
     }
 
+    /** @brief Рекурсивно собирает все узлы комментариев дерева. */
     collectComments(node) {
         if (node.type === 'comment') {
             this.comments.push({
@@ -143,7 +239,8 @@ class BriefGenerator {
                 startLine: node.startPosition.row + 1,
                 endLine: node.endPosition.row + 1,
                 startByte: node.startIndex,
-                endByte: node.endIndex
+                endByte: node.endIndex,
+                used: false
             });
         }
         for (let i = 0; i < node.childCount; i++) {
@@ -151,7 +248,7 @@ class BriefGenerator {
         }
     }
 
-    // НОВЫЙ МЕТОД: Рекурсивная обработка литерала объекта (для фабрик Alpine-стиля) -  обработка члена объекта (метод/поле/вложенный объект)
+    /** @brief Добавляет сущность для члена объектного литерала JS. */
     processObjectMember(key, valueNode, prefix, parentNode, depth, isGetter = false, isSetter = false)
     {
         const valueType = valueNode.type;
@@ -249,7 +346,7 @@ class BriefGenerator {
         }
     }
 
-    // ОБНОВЛЁННЫЙ метод: рекурсивная обработка литерала объекта
+    /** @brief Рекурсивно разбирает объектный литерал JS (в т.ч. фабрики). */
     processObjectLiteral(objectNode, prefix, depth = 0)
     {
         if (depth > 5) return;
@@ -324,12 +421,72 @@ class BriefGenerator {
         }
     }
 
-    processNode(node, currentPrefix) {
+    /** @brief Добавляет в бриф перечисление и его элементы. */
+    processEnum(node, currentPrefix, commentAnchorLine = 0) {
+        let name = '';
+        let enumeratorList = null;
+        for (let i = 0; i < node.childCount; i++) {
+            const child = node.child(i);
+            if (!name && (child.type === 'type_identifier' || child.type === 'identifier')) {
+                name = this.code.substring(child.startIndex, child.endIndex);
+            }
+            if (child.type === 'enumerator_list') {
+                enumeratorList = child;
+            }
+        }
+        if (!name) return;
+
+        const startLine = node.startPosition.row + 1;
+        this.entities.push({
+            type: this.S.enumType,
+            prefix: currentPrefix,
+            signature: name,
+            comment: '',
+            startLine,
+            endLine: node.endPosition.row + 1,
+            startByte: node.startIndex,
+            endByte: node.endIndex,
+            commentAnchorLine: commentAnchorLine > 0 ? commentAnchorLine : startLine
+        });
+
+        if (!enumeratorList) return;
+        const enumPrefix = currentPrefix + name + '::';
+        for (let i = 0; i < enumeratorList.childCount; i++) {
+            const item = enumeratorList.child(i);
+            if (item.type !== 'enumerator') continue;
+            let itemName = '';
+            for (let j = 0; j < item.childCount; j++) {
+                const itemChild = item.child(j);
+                if (itemChild.type === 'identifier' || itemChild.type === 'type_identifier') {
+                    itemName = this.code.substring(itemChild.startIndex, itemChild.endIndex);
+                    break;
+                }
+            }
+            if (!itemName) continue;
+            this.entities.push({
+                type: this.S.enumeratorType,
+                prefix: enumPrefix,
+                signature: itemName,
+                comment: '',
+                startLine: item.startPosition.row + 1,
+                endLine: item.endPosition.row + 1,
+                startByte: item.startIndex,
+                endByte: item.endIndex
+            });
+        }
+    }
+
+    /** @brief Рекурсивно обходит AST и создаёт записи сущностей. */
+    processNode(node, currentPrefix, scope = 'namespace', commentAnchorLine = 0) {
         const type = node.type;
+        if (this.pendingDeclaration && type !== 'declaration') {
+            this.pendingDeclaration = null;
+        }
         const startLine = node.startPosition.row + 1;
         const endLine = node.endPosition.row + 1;
         const startByte = node.startIndex;
         const endByte = node.endIndex;
+        const entityAnchorLine = commentAnchorLine > 0 ? commentAnchorLine : startLine;
 
         // ========== C++ ==========
         if (type === 'namespace_definition') {
@@ -341,9 +498,10 @@ class BriefGenerator {
                     break;
                 }
             }
-            const newPrefix = currentPrefix + name + '::';
+            // Анонимный namespace не добавляет сегмент в префикс.
+            const newPrefix = name ? currentPrefix + name + '::' : currentPrefix;
             for (let i = 0; i < node.childCount; i++) {
-                this.processNode(node.child(i), newPrefix);
+                this.processNode(node.child(i), newPrefix, 'namespace');
             }
         }
         else if (type === 'class_specifier' || type === 'struct_specifier') {
@@ -360,19 +518,25 @@ class BriefGenerator {
                 prefix: currentPrefix,
                 signature: name,
                 comment: '',
-                startLine, endLine, startByte, endByte
+                startLine, endLine, startByte, endByte,
+                commentAnchorLine: entityAnchorLine
             });
             const newPrefix = currentPrefix + name + '::';
             for (let i = 0; i < node.childCount; i++) {
-                this.processNode(node.child(i), newPrefix);
+                this.processNode(node.child(i), newPrefix, 'class');
             }
+        }
+        else if (type === 'enum_specifier') {
+            this.processEnum(node, currentPrefix, entityAnchorLine);
         }
         else if (type === 'function_definition') {
             let sig = '';
             let body = null;
             for (let i = 0; i < node.childCount; i++) {
                 const child = node.child(i);
-                if (child.type === 'compound_statement' || child.type === 'try_statement') {
+                // Обрезаем сигнатуру по телу или списку инициализации конструктора.
+                if (child.type === 'compound_statement' || child.type === 'try_statement' ||
+                    child.type === 'field_initializer_list') {
                     body = child;
                     break;
                 }
@@ -383,11 +547,12 @@ class BriefGenerator {
                 sig = this.code.substring(startByte, endByte);
             }
             this.entities.push({
-                type: currentPrefix ? this.S.methodType : this.S.functionType,
+                type: (scope === 'class' || hasQualifiedFunctionName(node)) ? this.S.methodType : this.S.functionType,
                 prefix: currentPrefix,
                 signature: removeInlineCommentsFromSignature(sig),
                 comment: '',
-                startLine, endLine, startByte, endByte
+                startLine, endLine, startByte, endByte,
+                commentAnchorLine: entityAnchorLine
             });
         }
         else if (type === 'preproc_def' || type === 'preproc_function_def') {
@@ -407,26 +572,48 @@ class BriefGenerator {
                 prefix: currentPrefix,
                 signature: removeInlineCommentsFromSignature(text),
                 comment: '',
-                startLine, endLine: startLine, startByte, endByte
+                startLine, endLine: startLine, startByte, endByte,
+                commentAnchorLine: entityAnchorLine
             });
         }
         else if (type === 'declaration' || type === 'field_declaration') {
-            const text = this.code.substring(startByte, endByte);
+            let text = this.code.substring(startByte, endByte);
+            let entityStartLine = startLine;
+            let entityStartByte = startByte;
+            let entityAnchor = entityAnchorLine;
+            // Особенность JS-биндинга грамматики C++: конструкция вида
+            // `static LRESULT CALLBACK hookProc(...);` может разбираться как
+            // field_declaration без `;` + следующее declaration; склеиваем их.
+            if (type === 'field_declaration' && !text.includes(';') &&
+                node.nextSibling && node.nextSibling.type === 'declaration' &&
+                isFunctionDeclaration(node.nextSibling)) {
+                this.pendingDeclaration = { text, startLine, startByte, anchorLine: entityAnchorLine };
+                return;
+            }
+            if (type === 'declaration' && this.pendingDeclaration) {
+                text = this.pendingDeclaration.text + ' ' + text;
+                entityStartLine = this.pendingDeclaration.startLine;
+                entityStartByte = this.pendingDeclaration.startByte;
+                entityAnchor = this.pendingDeclaration.anchorLine;
+                this.pendingDeclaration = null;
+            }
             if (isFunctionDeclaration(node)) {
                 this.entities.push({
-                    type: currentPrefix ? this.S.methodType : this.S.functionType,
+                    type: (scope === 'class' || hasQualifiedFunctionName(node)) ? this.S.methodType : this.S.functionType,
                     prefix: currentPrefix,
                     signature: removeInlineCommentsFromSignature(text),
                     comment: '',
-                    startLine, endLine, startByte, endByte
+                    startLine: entityStartLine, endLine, startByte: entityStartByte, endByte,
+                    commentAnchorLine: entityAnchor
                 });
             } else {
                 this.entities.push({
-                    type: currentPrefix ? this.S.fieldType : this.S.constantType,
+                    type: scope === 'class' ? this.S.fieldType : this.S.constantType,
                     prefix: currentPrefix,
                     signature: removeInlineCommentsFromSignature(text),
                     comment: '',
-                    startLine, endLine, startByte, endByte
+                    startLine: entityStartLine, endLine, startByte: entityStartByte, endByte,
+                    commentAnchorLine: entityAnchor
                 });
             }
         }
@@ -449,7 +636,7 @@ class BriefGenerator {
             });
             const newPrefix = currentPrefix + name + '.';
             for (let i = 0; i < node.childCount; i++) {
-                this.processNode(node.child(i), newPrefix);
+                this.processNode(node.child(i), newPrefix, 'class');
             }
         }
         else if (type === 'method_definition') {
@@ -594,7 +781,7 @@ class BriefGenerator {
                             let sig = name + params;
                             if (valueNode.type === 'arrow_function') sig += ' =>';
                             this.entities.push({
-                                type: currentPrefix ? this.S.methodType : this.S.functionType,
+                                type: scope === 'class' ? this.S.methodType : this.S.functionType,
                                 prefix: currentPrefix,
                                 signature: removeInlineCommentsFromSignature(sig),
                                 comment: '',
@@ -609,7 +796,7 @@ class BriefGenerator {
             } else {
                 const text = this.code.substring(startByte, endByte);
                 this.entities.push({
-                    type: currentPrefix ? this.S.fieldType : this.S.constantType,
+                    type: scope === 'class' ? this.S.fieldType : this.S.constantType,
                     prefix: currentPrefix,
                     signature: removeInlineCommentsFromSignature(text),
                     comment: '',
@@ -619,147 +806,99 @@ class BriefGenerator {
         }
 
         // ========== Контейнеры (рекурсия) ==========
-        if (['translation_unit', 'linkage_specification', 'declaration_list', 
-             'field_declaration_list', 'program', 'class_body', 
+        if (['translation_unit', 'linkage_specification', 'declaration_list',
+             'field_declaration_list', 'template_declaration', 'program', 'class_body',
              'export_statement', 'export_default_declaration'].includes(type)) {
+            const childAnchorLine = type === 'template_declaration' ? startLine : 0;
             for (let i = 0; i < node.childCount; i++) {
-                this.processNode(node.child(i), currentPrefix);
+                this.processNode(node.child(i), currentPrefix, scope, childAnchorLine);
             }
         }
     }
 
+    /** @brief Привязывает ведущие и хвостовые комментарии к сущностям. */
     attachComments() {
         this.comments.sort((a, b) => a.startByte - b.startByte);
 
-        for (const e of this.entities) {
-            const topCommentTexts = [];
-            let inlineComment = '';
-
-            // 1. Верхние комментарии
-            for (let i = this.comments.length - 1; i >= 0; i--) {
-                const c = this.comments[i];
-                if (c.endByte < e.startByte) {
-                    if (e.startLine - c.endLine <= 1) {
-                        topCommentTexts.push(c.text);
-                    } else {
-                        break;
-                    }
-                }
-            }
-            topCommentTexts.reverse();
-
-            // 2. Инлайн-комментарий после сущности
+        // Шаг 1: хвостовые комментарии на той же строке после сущности.
+        const inlineComments = new Array(this.entities.length).fill('');
+        for (let ei = 0; ei < this.entities.length; ei++) {
+            const e = this.entities[ei];
             for (const c of this.comments) {
-                if (c.startLine === e.endLine && c.startByte > e.endByte) {
-                    inlineComment = c.text;
+                if (c.used) continue;
+                if (c.startLine !== e.endLine) continue;
+                if (c.startByte <= e.endByte) continue;
+                if (!isCommentDirectlyAfterEntity(this.code, e.endByte, c.startByte)) continue;
+                c.used = true;
+                inlineComments[ei] = c.text;
+                break;
+            }
+        }
+
+        // Шаг 2: ведущие комментарии — связный блок непосредственно над сущностью.
+        for (let ei = 0; ei < this.entities.length; ei++) {
+            const e = this.entities[ei];
+            const topIndices = [];
+            const anchorLine = e.commentAnchorLine > 0 ? e.commentAnchorLine : e.startLine;
+            let expectedEndLine = anchorLine - 1;
+            for (let ci = this.comments.length - 1; ci >= 0; ci--) {
+                const c = this.comments[ci];
+                if (c.used || c.endByte >= e.startByte) continue;
+                if (!isLineStartOnlyWhitespace(this.code, c.startByte)) continue;
+                if (c.endLine === expectedEndLine) {
+                    c.used = true;
+                    topIndices.push(ci);
+                    expectedEndLine = c.startLine - 1;
+                } else if (c.endLine < expectedEndLine) {
                     break;
                 }
             }
+            topIndices.reverse();
 
-            // 3. Инлайн внутри сигнатуры (для функций/методов)
-            if (!inlineComment && (e.type === this.S.functionType || e.type === this.S.methodType)) {
-                for (const c of this.comments) {
-                    if (c.startLine === e.startLine && c.startByte > e.startByte && c.startByte < e.endByte) {
-                        inlineComment = c.text;
-                        break;
-                    }
-                }
-            }
-
-            // 4. Очистка верхних комментариев
             let cleanTop = '';
-            let inBlockComment = false;
-            for (const rawComment of topCommentTexts) {
-                const lines = rawComment.split(/\r?\n/);
-                for (let l of lines) {
-                    l = trimString(l);
-                    if (!l) continue;
-
-                    let text = '';
-                    let isCommentLine = false;
-
-                    if (l.startsWith('///') || l.startsWith('//!')) {
-                        text = trimString(l.slice(3));
-                        isCommentLine = true;
-                    } else if (l.startsWith('//')) {
-                        text = trimString(l.slice(2));
-                        isCommentLine = true;
-                    } else if (l.includes('/*')) {
-                        inBlockComment = true;
-                        const startIdx = l.indexOf('/*');
-                        text = l.slice(startIdx + 2);
-                        if (text && (text[0] === '*' || text[0] === '!')) text = text.slice(1);
-                        const endIdx = text.indexOf('*/');
-                        if (endIdx !== -1) {
-                            text = text.slice(0, endIdx);
-                            inBlockComment = false;
-                        }
-                        text = trimString(text);
-                        isCommentLine = true;
-                    } else if (l.includes('*/')) {
-                        inBlockComment = false;
-                        const endIdx = l.indexOf('*/');
-                        text = l.slice(0, endIdx);
-                        if (text && text[0] === '*') text = text.slice(1);
-                        text = trimString(text);
-                        isCommentLine = true;
-                    } else if (inBlockComment) {
-                        text = l;
-                        if (text && text[0] === '*') text = text.slice(1);
-                        text = trimString(text);
-                        isCommentLine = true;
-                    }
-
-                    if (isCommentLine && text) {
-                        const cleaned = cleanDoxygenLine(text, this.S);
-                        if (cleaned) cleanTop += cleaned + '\n';
-                    }
+            for (const ci of topIndices) {
+                const lines = this.comments[ci].text.split(/\r?\n/);
+                for (const rawLine of lines) {
+                    const textLine = cleanRawCommentLine(rawLine);
+                    if (!textLine) continue;
+                    const cleaned = cleanDoxygenLine(textLine, this.S);
+                    if (cleaned) cleanTop += cleaned + '\n';
                 }
             }
             if (cleanTop.endsWith('\n')) cleanTop = cleanTop.slice(0, -1);
 
-            // 5. Очистка инлайна
             let cleanInline = '';
-            if (inlineComment) {
-                let c = inlineComment;
-                if (c.startsWith('//')) {
-                    c = c.slice(2);
-                } else if (c.startsWith('/*')) {
-                    c = c.slice(2);
-                    if (c.endsWith('*/')) c = c.slice(0, -2);
+            if (inlineComments[ei]) {
+                const lines = inlineComments[ei].split(/\r?\n/);
+                for (const rawLine of lines) {
+                    const textLine = cleanRawCommentLine(rawLine);
+                    if (!textLine) continue;
+                    const cleaned = cleanDoxygenLine(textLine, this.S);
+                    if (cleaned) cleanInline += cleaned + '\n';
                 }
-                const lines = c.split(/\r?\n/);
-                const processed = [];
-                for (let line of lines) {
-                    let trimmed = trimString(line);
-                    if (trimmed) {
-                        if (trimmed.startsWith('*')) trimmed = trimString(trimmed.slice(1));
-                        // ФИЛЬТР: Игнорируем графические разделители
-                        if (trimmed && !/^[=\-*#~]+$/.test(trimmed)) {
-                            processed.push(trimmed);
-                        }
-                    }
-                }
-                cleanInline = processed.join('\n');
+                if (cleanInline.endsWith('\n')) cleanInline = cleanInline.slice(0, -1);
             }
 
-            // 6. Сборка
-            e.comment = '';
-            if (cleanTop) e.comment += cleanTop;
+            const outEntity = this.entities[ei];
+            outEntity.comment = '';
+            if (cleanTop) outEntity.comment += cleanTop;
             if (cleanInline) {
-                if (e.comment) e.comment += '\n';
-                e.comment += cleanInline;
+                if (outEntity.comment) outEntity.comment += '\n';
+                outEntity.comment += cleanInline;
             }
         }
     }
+
 }
 
+/** @brief Формирует итоговый Markdown-текст брифа. */
 function generateMarkdown(filePath, entities, S) {
     let md = `${S.fileLabel}${filePath}\n\n`;
     
     for (const e of entities) {
-        const isMethod = (e.type === S.methodType || e.type === S.fieldType || 
-                          e.type === S.getterType || e.type === S.setterType);
+        const isMethod = (e.type === S.methodType || e.type === S.fieldType ||
+                          e.type === S.enumeratorType || e.type === S.getterType ||
+                          e.type === S.setterType);
         const hashes = isMethod ? '##' : '#';
 
         if (e.type === S.macroType) {
@@ -782,6 +921,7 @@ function generateMarkdown(filePath, entities, S) {
 // ==========================================
 // MAIN
 // ==========================================
+/** @brief Точка входа: разбор аргументов, парсинг файла и запись брифа. */
 function main() {
     const args = process.argv.slice(2);
     
@@ -789,6 +929,7 @@ function main() {
     let outputPathStr = '';
     let isRussian = false;
 
+    // Разбор аргументов командной строки: входной файл, выходной путь, -ru.
     for (const arg of args) {
         if (arg === '-ru' || arg === '--ru') {
             isRussian = true;
@@ -808,6 +949,7 @@ function main() {
 
     if (S.langEnabled) console.log(S.langEnabled);
 
+    // Определяем входной путь и путь результата.
     const inputPath = path.resolve(inputPathStr);
     let outputPath;
 
@@ -825,6 +967,7 @@ function main() {
         process.exit(1);
     }
 
+    // Выбор языка Tree-sitter по расширению файла.
     const ext = path.extname(inputPath).toLowerCase();
     let lang;
     
@@ -838,6 +981,7 @@ function main() {
     }
 
     try {
+        // Чтение файла, разбор AST, сбор сущностей и комментариев, запись брифа.
         const code = readFileToUtf8String(inputPath);
 
         const parser = new Parser();
