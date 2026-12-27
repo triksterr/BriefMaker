@@ -42,7 +42,7 @@
 Активная задача: T-004-js-parity
 
 ## Реестр
-[~] T-004-js-parity | P1 | Синхронизация JS-версии с C++, комментарии в коде и parity-тесты | зависит: T-003-fix-cpp-comments | тест: +
+[?] T-004-js-parity | P1 | Синхронизация JS-версии с C++, комментарии в коде и parity-тесты | зависит: T-003-fix-cpp-comments | тест: +
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
 //link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
