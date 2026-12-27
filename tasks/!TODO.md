@@ -54,7 +54,7 @@ file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
 //link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
 
-[~] T-009-ctor-initializers | P2 | Исключение списка инициализации конструктора из сигнатуры брифа | зависит: T-003-fix-cpp-comments | тест: +
+[?] T-009-ctor-initializers | P2 | Исключение списка инициализации конструктора из сигнатуры брифа | зависит: T-003-fix-cpp-comments | тест: +
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers.md
 //link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers.md
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers-log.md

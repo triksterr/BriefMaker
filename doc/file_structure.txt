@@ -90,15 +90,6 @@ C:.
 |   |   BriefMaker.vcxproj.filters
 |   |   CMakeCache.txt
 |   |   cmake_install.cmake
-|   |   main.cpp.bak
-|   |   patch_main_1.py
-|   |   patch_main_2.py
-|   |   patch_main_3.py
-|   |   patch_main_4.py
-|   |   patch_main_5.py
-|   |   patch_main_6.py
-|   |   patch_main_7.py
-|   |   patch_main_8.py
 |   |   tree-sitter-core.vcxproj
 |   |   tree-sitter-core.vcxproj.filters
 |   |   tree-sitter-cpp.vcxproj
@@ -248,19 +239,6 @@ C:.
 |   |       test_Debug.log
 |   |       test_Release.log
 |   |       
-|   +---probe
-|   |       App.cpp.brief.md
-|   |       App.h.brief.md
-|   |       BlockBuffer.h.brief.md
-|   |       ClipboardMonitor.cpp.brief.md
-|   |       EventQueue.h.brief.md
-|   |       KeyboardHook.h.brief.md
-|   |       KeyConverter.h.brief.md
-|   |       LogFile.cpp.brief.md
-|   |       LogFile.h.brief.md
-|   |       LogPath.h.brief.md
-|   |       WriterCore.h.brief.md
-|   |       
 |   +---Release
 |   |       BriefMaker.exe
 |   |       BriefMaker.exp
@@ -273,54 +251,6 @@ C:.
 |   |       tree-sitter-javascript.lib
 |   |       tree-sitter-javascript.pdb
 |   |       
-|   +---test_tmp
-|   |   +---cpp
-|   |   |       test_comments.cpp.brief.md
-|   |   |       
-|   |   +---golden
-|   |   |   +---en
-|   |   |   |   |   comments.cpp.brief.md
-|   |   |   |   |   comments.h.brief.md
-|   |   |   |   |   ctor_initializers.cpp.brief.md
-|   |   |   |   |   ctor_initializers.h.brief.md
-|   |   |   |   |   edge_cases.h.brief.md
-|   |   |   |   |   structures.cpp.brief.md
-|   |   |   |   |   structures.h.brief.md
-|   |   |   |   |   
-|   |   |   |   \---mylogger
-|   |   |   |           BlockBuffer.h.brief.md
-|   |   |   |           ClipboardMonitor.cpp.brief.md
-|   |   |   |           EventQueue.h.brief.md
-|   |   |   |           KeyboardHook.h.brief.md
-|   |   |   |           KeyConverter.h.brief.md
-|   |   |   |           LogFile.cpp.brief.md
-|   |   |   |           LogFile.h.brief.md
-|   |   |   |           LogPath.h.brief.md
-|   |   |   |           WriterCore.h.brief.md
-|   |   |   |           
-|   |   |   \---ru
-|   |   |       |   comments.cpp.brief.md
-|   |   |       |   comments.h.brief.md
-|   |   |       |   ctor_initializers.cpp.brief.md
-|   |   |       |   ctor_initializers.h.brief.md
-|   |   |       |   edge_cases.h.brief.md
-|   |   |       |   structures.cpp.brief.md
-|   |   |       |   structures.h.brief.md
-|   |   |       |   
-|   |   |       \---mylogger
-|   |   |               BlockBuffer.h.brief.md
-|   |   |               ClipboardMonitor.cpp.brief.md
-|   |   |               EventQueue.h.brief.md
-|   |   |               KeyboardHook.h.brief.md
-|   |   |               KeyConverter.h.brief.md
-|   |   |               LogFile.cpp.brief.md
-|   |   |               LogFile.h.brief.md
-|   |   |               LogPath.h.brief.md
-|   |   |               WriterCore.h.brief.md
-|   |   |               
-|   |   \---js
-|   |           test_comments.cpp.brief.md
-|   |           
 |   +---tree-sitter-core.dir
 |   |   +---Debug
 |   |   |   |   lib.obj
