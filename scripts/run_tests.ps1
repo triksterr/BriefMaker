@@ -70,6 +70,52 @@ Invoke-Check "JS version generates brief" {
     if ($text -notmatch "Файл: test_comments\.cpp") { throw "unexpected brief header" }
 }
 
+$casesDir = Join-Path $root "tests\cases"
+$expectedDir = Join-Path $root "tests\expected"
+$goldenOutRoot = Join-Path $tmpRoot "golden"
+if (Test-Path $casesDir) {
+    $cases = Get-ChildItem -Path $casesDir -Recurse -File |
+        Where-Object { $_.Extension -in @(".h", ".cpp") } |
+        Sort-Object FullName
+    foreach ($case in $cases) {
+        $rel = $case.FullName.Substring($casesDir.Length + 1)
+        foreach ($lang in @("en", "ru")) {
+            Invoke-Check "Golden C++ [$lang] $rel" {
+                $actual = Join-Path (Join-Path $goldenOutRoot $lang) ($rel + ".brief.md")
+                $actualDir = Split-Path $actual -Parent
+                New-Item -ItemType Directory -Path $actualDir -Force | Out-Null
+                $argsList = @($case.FullName, $actual)
+                if ($lang -eq "ru") { $argsList += "-ru" }
+                & $exe @argsList | Out-Null
+                if ($LASTEXITCODE -ne 0) { throw "BriefMaker exit code $LASTEXITCODE" }
+                $expected = Join-Path (Join-Path $expectedDir $lang) ($rel + ".brief.md")
+                if (-not (Test-Path $expected)) { throw "expected file not found: $expected" }
+                $actualText = [System.IO.File]::ReadAllText($actual, [System.Text.Encoding]::UTF8)
+                $expectedText = [System.IO.File]::ReadAllText($expected, [System.Text.Encoding]::UTF8)
+                if ($actualText -cne $expectedText) {
+                    $a = $actualText -split "`r?`n"
+                    $e = $expectedText -split "`r?`n"
+                    $max = [Math]::Max($a.Count, $e.Count)
+                    $diffLine = -1
+                    $expLine = ""
+                    $actLine = ""
+                    for ($i = 0; $i -lt $max; $i++) {
+                        $al = if ($i -lt $a.Count) { $a[$i] } else { "<EOF>" }
+                        $el = if ($i -lt $e.Count) { $e[$i] } else { "<EOF>" }
+                        if ($al -cne $el) {
+                            $diffLine = $i + 1
+                            $expLine = $el
+                            $actLine = $al
+                            break
+                        }
+                    }
+                    throw "mismatch with $expected (first diff line $diffLine): expected '$expLine', actual '$actLine'; actual file: $actual"
+                }
+            }
+        }
+    }
+}
+
 Invoke-Check "OpenCode config is valid JSON" {
     $cfg = Join-Path $root ".opencode\opencode.json"
     if (-not (Test-Path $cfg)) { throw ".opencode/opencode.json not found" }

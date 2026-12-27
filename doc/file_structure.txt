@@ -48,10 +48,10 @@ C:.
 |   |   
 |   \---BriefMaker
 |       +---FileContentIndex
-|       |       0bbb1baa-fe29-4e30-b615-5f1bc43b681b.vsidx
 |       |       12ca6c09-aae4-4a22-a85b-f7ea474ff3be.vsidx
 |       |       36031b37-cba7-47a7-a888-4475c824c11e.vsidx
-|       |       5a32ce77-2b8b-478b-98ec-7d19789a883f.vsidx
+|       |       73a9684c-5387-487f-814b-8a08a470c4e3.vsidx
+|       |       b5a79d9e-7d14-4fe4-940b-dbb50e838bc0.vsidx
 |       |       e348a69c-c1d5-47d4-adc0-babcbbac914b.vsidx
 |       |       
 |       \---v17
@@ -60,17 +60,24 @@ C:.
 |           |   Browse.VC.db-wal
 |           |   DocumentLayout.backup.json
 |           |   DocumentLayout.json
+|           |   Solution.VC.db
+|           |   Solution.VC.db-shm
+|           |   Solution.VC.db-wal
+|           |   workspaceFileList.bin
 |           |   
 |           +---ipch
 |           |   \---AutoPCH
 |           |       +---16e30e43911fdf44
 |           |       |       VCTMP24568_802898.MAIN.00000000.ipch
 |           |       |       
-|           |       \---72ba3776e19cca1a
+|           |       +---72ba3776e19cca1a
+|           |       |       MAIN.ipch
+|           |       |       
+|           |       \---845ddcd1ea7b8657
 |           |               MAIN.ipch
 |           |               
 |           \---TestStore
-|               \---0
+|               \---1
 |                       000.testlog
 |                       testlog.manifest
 |                       
@@ -83,6 +90,14 @@ C:.
 |   |   BriefMaker.vcxproj.filters
 |   |   CMakeCache.txt
 |   |   cmake_install.cmake
+|   |   main.cpp.bak
+|   |   patch_main_1.py
+|   |   patch_main_2.py
+|   |   patch_main_3.py
+|   |   patch_main_4.py
+|   |   patch_main_5.py
+|   |   patch_main_6.py
+|   |   patch_main_7.py
 |   |   tree-sitter-core.vcxproj
 |   |   tree-sitter-core.vcxproj.filters
 |   |   tree-sitter-cpp.vcxproj
@@ -232,6 +247,18 @@ C:.
 |   |       test_Debug.log
 |   |       test_Release.log
 |   |       
+|   +---probe
+|   |       App.h.brief.md
+|   |       BlockBuffer.h.brief.md
+|   |       ClipboardMonitor.cpp.brief.md
+|   |       EventQueue.h.brief.md
+|   |       KeyboardHook.h.brief.md
+|   |       KeyConverter.h.brief.md
+|   |       LogFile.cpp.brief.md
+|   |       LogFile.h.brief.md
+|   |       LogPath.h.brief.md
+|   |       WriterCore.h.brief.md
+|   |       
 |   +---Release
 |   |       BriefMaker.exe
 |   |       BriefMaker.exp
@@ -248,6 +275,43 @@ C:.
 |   |   +---cpp
 |   |   |       test_comments.cpp.brief.md
 |   |   |       
+|   |   +---golden
+|   |   |   +---en
+|   |   |   |   |   comments.cpp.brief.md
+|   |   |   |   |   comments.h.brief.md
+|   |   |   |   |   edge_cases.h.brief.md
+|   |   |   |   |   structures.cpp.brief.md
+|   |   |   |   |   structures.h.brief.md
+|   |   |   |   |   
+|   |   |   |   \---mylogger
+|   |   |   |           BlockBuffer.h.brief.md
+|   |   |   |           ClipboardMonitor.cpp.brief.md
+|   |   |   |           EventQueue.h.brief.md
+|   |   |   |           KeyboardHook.h.brief.md
+|   |   |   |           KeyConverter.h.brief.md
+|   |   |   |           LogFile.cpp.brief.md
+|   |   |   |           LogFile.h.brief.md
+|   |   |   |           LogPath.h.brief.md
+|   |   |   |           WriterCore.h.brief.md
+|   |   |   |           
+|   |   |   \---ru
+|   |   |       |   comments.cpp.brief.md
+|   |   |       |   comments.h.brief.md
+|   |   |       |   edge_cases.h.brief.md
+|   |   |       |   structures.cpp.brief.md
+|   |   |       |   structures.h.brief.md
+|   |   |       |   
+|   |   |       \---mylogger
+|   |   |               BlockBuffer.h.brief.md
+|   |   |               ClipboardMonitor.cpp.brief.md
+|   |   |               EventQueue.h.brief.md
+|   |   |               KeyboardHook.h.brief.md
+|   |   |               KeyConverter.h.brief.md
+|   |   |               LogFile.cpp.brief.md
+|   |   |               LogFile.h.brief.md
+|   |   |               LogPath.h.brief.md
+|   |   |               WriterCore.h.brief.md
+|   |   |               
 |   |   \---js
 |   |           test_comments.cpp.brief.md
 |   |           
@@ -2309,8 +2373,6 @@ C:.
 +---tasks
 |   |   !TODO.md
 |   |   README.md
-|   |   T-002-pvs-fixes-log.md
-|   |   T-002-pvs-fixes.md
 |   |   T-003-fix-cpp-comments-log.md
 |   |   T-003-fix-cpp-comments.md
 |   |   T-004-js-parity-log.md
@@ -2323,6 +2385,8 @@ C:.
 |           .gitkeep
 |           T-001-harness-setup-log.md
 |           T-001-harness-setup.md
+|           T-002-pvs-fixes-log.md
+|           T-002-pvs-fixes.md
 |           
 +---tests
 |   |   !tests.md
@@ -2334,6 +2398,61 @@ C:.
 |   |   test_js.js
 |   |   test_js.js.brief.md
 |   |   
+|   +---cases
+|   |   |   comments.cpp
+|   |   |   comments.h
+|   |   |   edge_cases.h
+|   |   |   structures.cpp
+|   |   |   structures.h
+|   |   |   
+|   |   \---mylogger
+|   |           BlockBuffer.h
+|   |           ClipboardMonitor.cpp
+|   |           EventQueue.h
+|   |           KeyboardHook.h
+|   |           KeyConverter.h
+|   |           LogFile.cpp
+|   |           LogFile.h
+|   |           LogPath.h
+|   |           WriterCore.h
+|   |           
+|   +---expected
+|   |   +---en
+|   |   |   |   comments.cpp.brief.md
+|   |   |   |   comments.h.brief.md
+|   |   |   |   edge_cases.h.brief.md
+|   |   |   |   structures.cpp.brief.md
+|   |   |   |   structures.h.brief.md
+|   |   |   |   
+|   |   |   \---mylogger
+|   |   |           BlockBuffer.h.brief.md
+|   |   |           ClipboardMonitor.cpp.brief.md
+|   |   |           EventQueue.h.brief.md
+|   |   |           KeyboardHook.h.brief.md
+|   |   |           KeyConverter.h.brief.md
+|   |   |           LogFile.cpp.brief.md
+|   |   |           LogFile.h.brief.md
+|   |   |           LogPath.h.brief.md
+|   |   |           WriterCore.h.brief.md
+|   |   |           
+|   |   \---ru
+|   |       |   comments.cpp.brief.md
+|   |       |   comments.h.brief.md
+|   |       |   edge_cases.h.brief.md
+|   |       |   structures.cpp.brief.md
+|   |       |   structures.h.brief.md
+|   |       |   
+|   |       \---mylogger
+|   |               BlockBuffer.h.brief.md
+|   |               ClipboardMonitor.cpp.brief.md
+|   |               EventQueue.h.brief.md
+|   |               KeyboardHook.h.brief.md
+|   |               KeyConverter.h.brief.md
+|   |               LogFile.cpp.brief.md
+|   |               LogFile.h.brief.md
+|   |               LogPath.h.brief.md
+|   |               WriterCore.h.brief.md
+|   |               
 |   \---test_prj
 |       |   run-tests.ps1
 |       |   

@@ -28,7 +28,7 @@ The tool is available in **two identical versions**:
 - 🏗️ **Context Aware:** Tracks C++ namespaces/class prefixes (`MyClass::method`) and JS scopes/exports.
 - ⚡ **Zero Runtime Dependencies (C++ version):** Statically linked C++ runtime. Just download the `.exe` and run it anywhere.
 - 🌐 **Cross-Platform (Node.js version):** Run on Windows, Linux, or macOS using Node.js.
-- 📦 **Multi-Language:** Supports modern **C++** (classes, macros, templates, `using`) and **JavaScript/TypeScript** (arrow functions, classes, exports).
+- 📦 **Multi-Language:** Supports modern **C++** (classes, macros, templates, enums, `using`, namespaces) and **JavaScript/TypeScript** (arrow functions, classes, exports).
 - 🚀 **Mass Generation Scripts:** Included PowerShell and Node.js scripts to index entire projects in one command.
 - 🛡️ **Safety First:** Built-in protection against running in system directories (e.g., `C:\Windows`).
 - 🌍 **Localized Output:** English by default, with a Russian interface and output via the `-ru` flag.
@@ -185,7 +185,7 @@ This project uses **GitHub Actions** to automatically build and publish binaries
 - 🏗️ **Понимание контекста:** Отслеживает C++ неймспейсы и префиксы классов (`MyClass::method`), а также JS-скоупы и экспорты.
 - ⚡ **Ноль зависимостей при запуске (C++):** Статически слинкованный рантайм C++. Достаточно скачать `.exe` и запустить его где угодно.
 - 🌐 **Кроссплатформенность (Node.js):** Работает на Windows, Linux и macOS через Node.js.
-- 📦 **Мультиязычность:** Поддерживает современный **C++** и **JavaScript/TypeScript**.
+- 📦 **Мультиязычность:** Поддерживает современный **C++** (классы, макросы, шаблоны, перечисления, `using`, namespace) и **JavaScript/TypeScript**.
 - 🚀 **Скрипты массовой генерации:** Включены PowerShell и Node.js скрипты для индексации целых проектов одной командой.
 - 🛡️ **Безопасность:** Встроенная защита от запуска в системных директориях (например, `C:\Windows`).
 - 🌍 **Локализация:** Английский язык по умолчанию, русский интерфейс и метки через флаг `-ru`.

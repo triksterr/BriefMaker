@@ -1,3 +1,7 @@
+// @file main.cpp
+// Генератор структурных брифов BriefMaker: разбор C++ и JavaScript через Tree-sitter,
+// извлечение сущностей и комментариев, формирование Markdown-брифа.
+
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -17,6 +21,7 @@ extern "C" const TSLanguage* tree_sitter_javascript(void);
 
 namespace fs = std::filesystem;
 
+/// @brief Набор локализованных строк интерфейса и вывода.
 struct Strings {
 	std::string fileLabel;
 	std::string classType;
@@ -26,6 +31,8 @@ struct Strings {
 	std::string constantType;
 	std::string typeAliasType;
 	std::string fieldType;
+	std::string enumType;
+	std::string enumeratorType;
 	std::string getterType;
 	std::string setterType;
 
@@ -42,9 +49,11 @@ struct Strings {
 	std::string langEnabled;
 };
 
+/// @brief Англоязычные строки вывода.
 const Strings STRINGS_EN = {
 	"File: ",
 	"Class", "Method", "Function", "Macro", "Constant", "TypeAlias", "Field",
+	"Enum", "Enumerator",
 	"Method (getter)", "Method (setter)",
 	"Line: ", "Lines: ",
 	"Returns: ",
@@ -56,9 +65,11 @@ const Strings STRINGS_EN = {
 	""
 };
 
+/// @brief Русскоязычные строки вывода.
 const Strings STRINGS_RU = {
 	"Файл: ",
 	"Класс", "Метод", "Функция", "Макрос", "Константа", "Псевдоним типа", "Поле",
+	"Перечисление", "Элемент",
 	"Метод (геттер)", "Метод (сеттер)",
 	"Стр: ", "Стр: ",
 	"Возвращает: ",
@@ -70,25 +81,32 @@ const Strings STRINGS_RU = {
 	"Включён русский язык интерфейса."
 };
 
+/// @brief Описание сущности кода для строки брифа.
 struct BriefEntity {
 	std::string type;
 	std::string prefix;
 	std::string signature;
 	std::string comment;
-	int startLine;
-	int endLine;
-	uint32_t startByte;
-	uint32_t endByte;
+	int startLine = 0;
+	int endLine = 0;
+	uint32_t startByte = 0;
+	uint32_t endByte = 0;
+	int commentAnchorLine = 0; ///< Строка начала для поиска ведущего комментария (0 — startLine).
 };
 
+/// @brief Комментарий исходного кода с позицией в файле.
 struct Comment {
-	std::string text;
-	int startLine;
-	int endLine;
-	uint32_t startByte;
-	uint32_t endByte;
+	std::string text;      ///< Исходный текст комментария.
+	int startLine = 0;     ///< Номер первой строки (1-based).
+	int endLine = 0;       ///< Номер последней строки (1-based).
+	uint32_t startByte = 0; ///< Байтовая позиция начала.
+	uint32_t endByte = 0;  ///< Байтовая позиция конца.
+	bool used = false;     ///< Признак уже привязанного хвостового комментария.
 };
 
+/// @brief Читает файл в строку UTF-8 и снимает BOM.
+/// @param filePath Путь к исходному файлу.
+/// @return Содержимое файла.
 std::string ReadFileToUtf8String(const fs::path& filePath)
 {
 	std::ifstream file(filePath, std::ios::binary);
@@ -110,6 +128,9 @@ std::string ReadFileToUtf8String(const fs::path& filePath)
 	return content;
 }
 
+/// @brief Записывает строку в файл в бинарном режиме.
+/// @param filePath Путь к файлу результата.
+/// @param content Текст для записи.
 void WriteStringToFile(const fs::path& filePath, const std::string& content)
 {
 	std::ofstream file(filePath, std::ios::binary);
@@ -120,6 +141,10 @@ void WriteStringToFile(const fs::path& filePath, const std::string& content)
 	file << content;
 }
 
+/// @brief Возвращает текст узла Tree-sitter из исходного кода.
+/// @param node Узел дерева.
+/// @param code Исходный код файла.
+/// @return Текст узла или пустая строка.
 std::string GetNodeText(const TSNode& node, const std::string& code)
 {
 	uint32_t start = ts_node_start_byte(node);
@@ -131,6 +156,9 @@ std::string GetNodeText(const TSNode& node, const std::string& code)
 	return "";
 }
 
+/// @brief Удаляет пробельные символы по краям строки.
+/// @param s Исходная строка.
+/// @return Строка без пробелов по краям.
 std::string TrimString(const std::string& s)
 {
 	size_t start = s.find_first_not_of(" \t\r\n");
@@ -139,6 +167,9 @@ std::string TrimString(const std::string& s)
 	return s.substr(start, end - start + 1);
 }
 
+/// @brief Схлопывает пробелы и отрезает инлайн-комментарии от сигнатуры.
+/// @param rawSig Исходный текст сигнатуры.
+/// @return Очищенная сигнатура.
 std::string RemoveInlineCommentsFromSignature(const std::string& rawSig)
 {
 	std::string sig = rawSig;
@@ -182,6 +213,10 @@ std::string RemoveInlineCommentsFromSignature(const std::string& rawSig)
 	return TrimString(sig);
 }
 
+/// @brief Очищает строку комментария от Doxygen-тегов и разделителей.
+/// @param line Строка комментария.
+/// @param S Строки локализации.
+/// @return Очищенный текст или пустая строка.
 std::string CleanDoxygenLine(const std::string& line, const Strings& S)
 {
 	std::string l = TrimString(line);
@@ -218,6 +253,10 @@ std::string CleanDoxygenLine(const std::string& line, const Strings& S)
 	return l;
 }
 
+/// @brief Проверяет, является ли объявление функцией.
+/// @param node Узел declaration/field_declaration.
+/// @param code Исходный код файла.
+/// @return true, если найден function_declarator.
 bool IsFunctionDeclaration(const TSNode& node, const std::string& code)
 {
 	uint32_t count = ts_node_child_count(node);
@@ -239,15 +278,155 @@ bool IsFunctionDeclaration(const TSNode& node, const std::string& code)
 	return false;
 }
 
+/// @brief Вид области видимости для классификации сущностей C++.
+enum class ScopeKind
+{
+	Namespace, ///< Область namespace (свободные функции и константы).
+	Class      ///< Область class/struct (методы и поля).
+};
+
+/// @brief Проверяет, что перед комментарием в его строке есть только пробелы.
+/// @param code Исходный код файла.
+/// @param bytePos Байтовая позиция начала комментария.
+/// @return true, если комментарий начинает строку (с учётом отступа).
+bool IsLineStartOnlyWhitespace(const std::string& code, uint32_t bytePos)
+{
+	if(bytePos > code.size())
+	{
+		return false;
+	}
+	size_t pos = bytePos;
+	while(pos > 0 && code[pos - 1] != '\n')
+	{
+		--pos;
+	}
+	for(size_t i = pos; i < bytePos; ++i)
+	{
+		if(code[i] != ' ' && code[i] != '\t' && code[i] != '\r')
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+/// @brief Проверяет, что между концом сущности и комментарием только разделители.
+/// @param code Исходный код файла.
+/// @param from Байтовая позиция конца сущности.
+/// @param to Байтовая позиция начала комментария.
+/// @return true, если комментарий является хвостовым для данной сущности.
+bool IsCommentDirectlyAfterEntity(const std::string& code, uint32_t from, uint32_t to)
+{
+	if(from > to || to > code.size())
+	{
+		return false;
+	}
+	for(size_t i = from; i < to; ++i)
+	{
+		const char ch = code[i];
+		if(ch != ' ' && ch != '\t' && ch != '\r' && ch != ';' && ch != ',')
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+/// @brief Снимает с одной строки комментария маркеры //, ///, /*, *, < и */.
+/// @param rawLine Строка исходного комментария.
+/// @return Очищенный текст строки без маркеров разметки.
+std::string CleanRawCommentLine(const std::string& rawLine)
+{
+	std::string l = TrimString(rawLine);
+	if(l.empty()) return "";
+	if(l == "/**/" || l == "/*/" || l == "/*!*/" || l == "/***/") return "";
+
+	bool stripAngle = false;
+	if(l.rfind("///<", 0) == 0 || l.rfind("//!<", 0) == 0 ||
+		l.rfind("/**<", 0) == 0 || l.rfind("/*!<", 0) == 0)
+	{
+		l = l.substr(4);
+		stripAngle = true;
+	}
+	else if(l.rfind("///", 0) == 0 || l.rfind("//!", 0) == 0 ||
+		l.rfind("/**", 0) == 0 || l.rfind("/*!", 0) == 0)
+	{
+		l = l.substr(3);
+		stripAngle = true;
+	}
+	else if(l.rfind("//", 0) == 0 || l.rfind("/*", 0) == 0)
+	{
+		l = l.substr(2);
+	}
+
+	if(l.size() >= 2 && l.compare(l.size() - 2, 2, "*/") == 0)
+	{
+		l = l.substr(0, l.size() - 2);
+	}
+	l = TrimString(l);
+	while(!l.empty() && l[0] == '*')
+	{
+		l = TrimString(l.substr(1));
+	}
+	if(stripAngle && !l.empty() && l[0] == '<')
+	{
+		l = TrimString(l.substr(1));
+	}
+	return l;
+}
+
+/// @brief Проверяет, что имя функции/метода квалифицировано через `::`.
+/// @param node Узел объявления или определения функции.
+/// @return true, если в function_declarator есть qualified_identifier.
+bool HasQualifiedFunctionName(const TSNode& node)
+{
+	const char* type = ts_node_type(node);
+	if(strcmp(type, "function_declarator") == 0)
+	{
+		uint32_t count = ts_node_child_count(node);
+		for(uint32_t i = 0; i < count; i++)
+		{
+			TSNode child = ts_node_child(node, i);
+			if(strcmp(ts_node_type(child), "qualified_identifier") == 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	if(strcmp(type, "declaration") == 0 ||
+		strcmp(type, "field_declaration") == 0 ||
+		strcmp(type, "function_definition") == 0 ||
+		strcmp(type, "pointer_declarator") == 0 ||
+		strcmp(type, "reference_declarator") == 0 ||
+		strcmp(type, "template_declaration") == 0)
+	{
+		uint32_t count = ts_node_child_count(node);
+		for(uint32_t i = 0; i < count; i++)
+		{
+			if(HasQualifiedFunctionName(ts_node_child(node, i)))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/// @brief Генератор брифов: обход AST, классификация сущностей и привязка комментариев.
 class BriefGenerator {
 public:
-	std::vector<BriefEntity> entities;
-	std::vector<Comment> comments;
-	std::string code;
-	const Strings& S;
+	std::vector<BriefEntity> entities;  ///< Список сущностей для брифа.
+	std::vector<Comment> comments;      ///< Все комментарии исходного файла.
+	std::string code;                   ///< Исходный код в UTF-8.
+	const Strings& S;                   ///< Строки локализации.
 
+	/// @brief Конструктор с набором локализованных строк.
+	/// @param strings Строки локализации.
 	BriefGenerator(const Strings& strings) : S(strings) {}
 
+	/// @brief Рекурсивно собирает все узлы комментариев дерева.
+	/// @param node Узел AST.
 	void CollectComments(const TSNode& node)
 	{
 		if(strcmp(ts_node_type(node), "comment") == 0)
@@ -267,6 +446,14 @@ public:
 		}
 	}
 
+	/// @brief Добавляет сущность для члена объектного литерала JS.
+	/// @param key Имя члена.
+	/// @param valueNode Узел значения.
+	/// @param prefix Префикс объекта.
+	/// @param parentNode Узел пары/метода для диапазона строк.
+	/// @param depth Текущая глубина вложенности.
+	/// @param isGetter Признак геттера.
+	/// @param isSetter Признак сеттера.
 	void ProcessObjectMember(const std::string& key, const TSNode& valueNode,
 		const std::string& prefix, const TSNode& parentNode,
 		int depth, bool isGetter = false, bool isSetter = false)
@@ -364,6 +551,10 @@ public:
 		}
 	}
 
+	/// @brief Рекурсивно разбирает объектный литерал JS (в т.ч. фабрики).
+	/// @param objectNode Узел object.
+	/// @param prefix Префикс объекта.
+	/// @param depth Текущая глубина вложенности.
 	void ProcessObjectLiteral(const TSNode& objectNode, const std::string& prefix, int depth = 0)
 	{
 		if(depth > 5) return;
@@ -449,13 +640,101 @@ public:
 		}
 	}
 
-	void ProcessNode(const TSNode& node, const std::string& currentPrefix)
+	/// @brief Добавляет в бриф перечисление и его элементы.
+	/// @param node Узел enum_specifier.
+	/// @param currentPrefix Префикс текущей области видимости.
+	void ProcessEnum(const TSNode& node, const std::string& currentPrefix, int commentAnchorLine = 0)
+	{
+		std::string name;
+		TSNode enumeratorList = { 0 };
+		uint32_t count = ts_node_child_count(node);
+		for(uint32_t i = 0; i < count; i++)
+		{
+			TSNode child = ts_node_child(node, i);
+			const char* childType = ts_node_type(child);
+			if(name.empty() &&
+				(strcmp(childType, "type_identifier") == 0 || strcmp(childType, "identifier") == 0))
+			{
+				name = GetNodeText(child, code);
+			}
+			if(strcmp(childType, "enumerator_list") == 0)
+			{
+				enumeratorList = child;
+			}
+		}
+		if(name.empty())
+		{
+			return;
+		}
+
+		BriefEntity e;
+		e.type = S.enumType;
+		e.prefix = currentPrefix;
+		e.signature = name;
+		e.startLine = ts_node_start_point(node).row + 1;
+		e.endLine = ts_node_end_point(node).row + 1;
+		e.startByte = ts_node_start_byte(node);
+		e.endByte = ts_node_end_byte(node);
+		e.commentAnchorLine = commentAnchorLine > 0 ? commentAnchorLine : e.startLine;
+		entities.push_back(e);
+
+		if(ts_node_is_null(enumeratorList))
+		{
+			return;
+		}
+
+		const std::string enumPrefix = currentPrefix + name + "::";
+		uint32_t listCount = ts_node_child_count(enumeratorList);
+		for(uint32_t i = 0; i < listCount; i++)
+		{
+			TSNode item = ts_node_child(enumeratorList, i);
+			if(strcmp(ts_node_type(item), "enumerator") != 0)
+			{
+				continue;
+			}
+			std::string itemName;
+			uint32_t itemCount = ts_node_child_count(item);
+			for(uint32_t j = 0; j < itemCount; j++)
+			{
+				TSNode itemChild = ts_node_child(item, j);
+				const char* itemChildType = ts_node_type(itemChild);
+				if(strcmp(itemChildType, "identifier") == 0 ||
+					strcmp(itemChildType, "type_identifier") == 0)
+				{
+					itemName = GetNodeText(itemChild, code);
+					break;
+				}
+			}
+			if(itemName.empty())
+			{
+				continue;
+			}
+
+			BriefEntity itemEntity;
+			itemEntity.type = S.enumeratorType;
+			itemEntity.prefix = enumPrefix;
+			itemEntity.signature = std::move(itemName);
+			itemEntity.startLine = ts_node_start_point(item).row + 1;
+			itemEntity.endLine = ts_node_end_point(item).row + 1;
+			itemEntity.startByte = ts_node_start_byte(item);
+			itemEntity.endByte = ts_node_end_byte(item);
+			entities.push_back(itemEntity);
+		}
+	}
+
+	/// @brief Рекурсивно обходит AST и создаёт записи сущностей.
+	/// @param node Узел AST.
+	/// @param currentPrefix Префикс области видимости.
+	/// @param scope Вид области видимости (namespace или класс).
+	/// @param commentAnchorLine Строка template <...> для ведущего комментария (0 — startLine).
+	void ProcessNode(const TSNode& node, const std::string& currentPrefix, ScopeKind scope = ScopeKind::Namespace, int commentAnchorLine = 0)
 	{
 		const char* type = ts_node_type(node);
 		int startLine = ts_node_start_point(node).row + 1;
 		int endLine = ts_node_end_point(node).row + 1;
 		uint32_t startByte = ts_node_start_byte(node);
 		uint32_t endByte = ts_node_end_byte(node);
+		const int entityAnchorLine = commentAnchorLine > 0 ? commentAnchorLine : startLine;
 
 		// ========== C++ ==========
 		if(strcmp(type, "namespace_definition") == 0)
@@ -471,10 +750,15 @@ public:
 					break;
 				}
 			}
-			std::string newPrefix = currentPrefix + name + "::";
+			// Анонимный namespace не добавляет сегмент в префикс.
+			std::string newPrefix = currentPrefix;
+			if(!name.empty())
+			{
+				newPrefix += name + "::";
+			}
 			for(uint32_t i = 0; i < count; i++)
 			{
-				ProcessNode(ts_node_child(node, i), newPrefix);
+				ProcessNode(ts_node_child(node, i), newPrefix, ScopeKind::Namespace);
 			}
 		}
 		else if(strcmp(type, "class_specifier") == 0 || strcmp(type, "struct_specifier") == 0)
@@ -499,13 +783,18 @@ public:
 			e.endLine = endLine;
 			e.startByte = startByte;
 			e.endByte = endByte;
+			e.commentAnchorLine = entityAnchorLine;
 			entities.push_back(e);
 
 			std::string newPrefix = currentPrefix + name + "::";
 			for(uint32_t i = 0; i < count; i++)
 			{
-				ProcessNode(ts_node_child(node, i), newPrefix);
+				ProcessNode(ts_node_child(node, i), newPrefix, ScopeKind::Class);
 			}
+		}
+		else if(strcmp(type, "enum_specifier") == 0)
+		{
+			ProcessEnum(node, currentPrefix, entityAnchorLine);
 		}
 		else if(strcmp(type, "function_definition") == 0)
 		{
@@ -534,13 +823,14 @@ public:
 			}
 
 			BriefEntity e;
-			e.type = (currentPrefix.empty() ? S.functionType : S.methodType);
+			e.type = (scope == ScopeKind::Class || HasQualifiedFunctionName(node)) ? S.methodType : S.functionType;
 			e.prefix = currentPrefix;
 			e.signature = RemoveInlineCommentsFromSignature(sig);
 			e.startLine = startLine;
 			e.endLine = endLine;
 			e.startByte = startByte;
 			e.endByte = endByte;
+			e.commentAnchorLine = entityAnchorLine;
 			entities.push_back(e);
 		}
 		else if(strcmp(type, "preproc_def") == 0 || strcmp(type, "preproc_function_def") == 0)
@@ -566,6 +856,7 @@ public:
 			e.endLine = startLine;
 			e.startByte = startByte;
 			e.endByte = endByte;
+			e.commentAnchorLine = entityAnchorLine;
 			entities.push_back(e);
 		}
 		else if(strcmp(type, "declaration") == 0 || strcmp(type, "field_declaration") == 0)
@@ -575,25 +866,27 @@ public:
 			if(IsFunctionDeclaration(node, code))
 			{
 				BriefEntity e;
-				e.type = (currentPrefix.empty() ? S.functionType : S.methodType);
+				e.type = (scope == ScopeKind::Class || HasQualifiedFunctionName(node)) ? S.methodType : S.functionType;
 				e.prefix = currentPrefix;
 				e.signature = RemoveInlineCommentsFromSignature(text);
 				e.startLine = startLine;
 				e.endLine = endLine;
 				e.startByte = startByte;
 				e.endByte = endByte;
+				e.commentAnchorLine = entityAnchorLine;
 				entities.push_back(e);
 			}
 			else
 			{
 				BriefEntity e;
-				e.type = (currentPrefix.empty() ? S.constantType : S.fieldType);
+				e.type = (scope == ScopeKind::Class) ? S.fieldType : S.constantType;
 				e.prefix = currentPrefix;
 				e.signature = RemoveInlineCommentsFromSignature(text);
 				e.startLine = startLine;
 				e.endLine = endLine;
 				e.startByte = startByte;
 				e.endByte = endByte;
+				e.commentAnchorLine = entityAnchorLine;
 				entities.push_back(e);
 			}
 		}
@@ -626,7 +919,7 @@ public:
 			std::string newPrefix = currentPrefix + name + ".";
 			for(uint32_t i = 0; i < count; i++)
 			{
-				ProcessNode(ts_node_child(node, i), newPrefix);
+				ProcessNode(ts_node_child(node, i), newPrefix, ScopeKind::Class);
 			}
 		}
 		else if(strcmp(type, "method_definition") == 0)
@@ -835,7 +1128,7 @@ public:
 							}
 
 							BriefEntity e;
-							e.type = (currentPrefix.empty() ? S.functionType : S.methodType);
+							e.type = (scope == ScopeKind::Class) ? S.methodType : S.functionType;
 							e.prefix = currentPrefix;
 							e.signature = RemoveInlineCommentsFromSignature(sig);
 							e.startLine = ts_node_start_point(child).row + 1;
@@ -851,7 +1144,7 @@ public:
 			{
 				std::string text = GetNodeText(node, code);
 				BriefEntity e;
-				e.type = (currentPrefix.empty() ? S.constantType : S.fieldType);
+				e.type = (scope == ScopeKind::Class) ? S.fieldType : S.constantType;
 				e.prefix = currentPrefix;
 				e.signature = RemoveInlineCommentsFromSignature(text);
 				e.startLine = startLine;
@@ -866,19 +1159,22 @@ public:
 			strcmp(type, "linkage_specification") == 0 ||
 			strcmp(type, "declaration_list") == 0 ||
 			strcmp(type, "field_declaration_list") == 0 ||
+			strcmp(type, "template_declaration") == 0 ||
 			strcmp(type, "program") == 0 ||
 			strcmp(type, "class_body") == 0 ||
 			strcmp(type, "export_statement") == 0 ||
 			strcmp(type, "export_default_declaration") == 0)
 		{
 			uint32_t count = ts_node_child_count(node);
+			const int childAnchorLine = (strcmp(type, "template_declaration") == 0) ? startLine : 0;
 			for(uint32_t i = 0; i < count; i++)
 			{
-				ProcessNode(ts_node_child(node, i), currentPrefix);
+				ProcessNode(ts_node_child(node, i), currentPrefix, scope, childAnchorLine);
 			}
 		}
 	}
 
+	/// @brief Привязывает ведущие и хвостовые комментарии к сущностям.
 	void AttachComments()
 	{
 		std::sort(comments.begin(), comments.end(), [](const Comment& a, const Comment& b)
@@ -886,121 +1182,61 @@ public:
 			return a.startByte < b.startByte;
 		});
 
-		for(auto& e : entities)
+		// Шаг 1: хвостовые комментарии на той же строке после сущности.
+		std::vector<std::string> inlineComments(entities.size());
+		for(size_t ei = 0; ei < entities.size(); ++ei)
 		{
-			std::vector<std::string> topCommentTexts;
-			std::string inlineComment = "";
-
-			for(int i = (int)comments.size() - 1; i >= 0; i--)
+			const auto& e = entities[ei];
+			for(auto& c : comments)
 			{
-				const auto& c = comments[i];
-				if(c.endByte < e.startByte)
-				{
-					if(e.startLine - c.endLine <= 1)
-					{
-						topCommentTexts.push_back(c.text);
-					}
-					else
-					{
-						break;
-					}
-				}
+				if(c.used) continue;
+				if(c.startLine != e.endLine) continue;
+				if(c.startByte <= e.endByte) continue;
+				if(!IsCommentDirectlyAfterEntity(code, e.endByte, c.startByte)) continue;
+				c.used = true;
+				inlineComments[ei] = c.text;
+				break;
 			}
-			std::reverse(topCommentTexts.begin(), topCommentTexts.end());
+		}
 
-			for(const auto& c : comments)
+		// Шаг 2: ведущие комментарии — связный блок непосредственно над сущностью.
+		for(size_t ei = 0; ei < entities.size(); ++ei)
+		{
+			const auto& e = entities[ei];
+			std::vector<int> topIndices;
+			const int anchorLine = e.commentAnchorLine > 0 ? e.commentAnchorLine : e.startLine;
+			int expectedEndLine = anchorLine - 1;
+			for(int ci = (int)comments.size() - 1; ci >= 0; --ci)
 			{
-				if(c.startLine == e.endLine && c.startByte > e.endByte)
+				auto& c = comments[ci];
+				if(c.used || c.endByte >= e.startByte) continue;
+				if(!IsLineStartOnlyWhitespace(code, c.startByte)) continue;
+				if(c.endLine == expectedEndLine)
 				{
-					inlineComment = c.text;
+					c.used = true;
+					topIndices.push_back(ci);
+					expectedEndLine = c.startLine - 1;
+				}
+				else if(c.endLine < expectedEndLine)
+				{
 					break;
 				}
 			}
+			std::reverse(topIndices.begin(), topIndices.end());
 
-			if(inlineComment.empty() && (e.type == S.functionType || e.type == S.methodType))
+			std::string cleanTop;
+			for(int ci : topIndices)
 			{
-				for(const auto& c : comments)
-				{
-					if(c.startLine == e.startLine && c.startByte > e.startByte && c.startByte < e.endByte)
-					{
-						inlineComment = c.text;
-						break;
-					}
-				}
-			}
-
-			std::string cleanTop = "";
-			bool inBlockComment = false;
-			for(const auto& rawComment : topCommentTexts)
-			{
-				std::vector<std::string> lines;
-				std::istringstream iss(rawComment);
+				std::istringstream iss(comments[ci].text);
 				std::string line;
 				while(std::getline(iss, line))
 				{
-					lines.push_back(line);
-				}
-
-				for(auto& l : lines)
-				{
-					l = TrimString(l);
-					if(l.empty()) continue;
-
-					std::string text = "";
-					bool isCommentLine = false;
-
-					if(l.substr(0, 3) == "///" || l.substr(0, 3) == "//!")
+					const std::string textLine = CleanRawCommentLine(line);
+					if(textLine.empty()) continue;
+					const std::string cleaned = CleanDoxygenLine(textLine, S);
+					if(!cleaned.empty())
 					{
-						text = TrimString(l.substr(3));
-						isCommentLine = true;
-					}
-					else if(l.substr(0, 2) == "//")
-					{
-						text = TrimString(l.substr(2));
-						isCommentLine = true;
-					}
-					else if(l.find("/*") != std::string::npos)
-					{
-						inBlockComment = true;
-						size_t startIdx = l.find("/*");
-						text = l.substr(startIdx + 2);
-						if(!text.empty() && (text[0] == '*' || text[0] == '!'))
-						{
-							text = text.substr(1);
-						}
-						size_t endIdx = text.find("*/");
-						if(endIdx != std::string::npos)
-						{
-							text = text.substr(0, endIdx);
-							inBlockComment = false;
-						}
-						text = TrimString(text);
-						isCommentLine = true;
-					}
-					else if(l.find("*/") != std::string::npos)
-					{
-						inBlockComment = false;
-						size_t endIdx = l.find("*/");
-						text = l.substr(0, endIdx);
-						if(!text.empty() && text[0] == '*') text = text.substr(1);
-						text = TrimString(text);
-						isCommentLine = true;
-					}
-					else if(inBlockComment)
-					{
-						text = l;
-						if(!text.empty() && text[0] == '*') text = text.substr(1);
-						text = TrimString(text);
-						isCommentLine = true;
-					}
-
-					if(isCommentLine && !text.empty())
-					{
-						std::string cleaned = CleanDoxygenLine(text, S);
-						if(!cleaned.empty())
-						{
-							cleanTop += cleaned + "\n";
-						}
+						cleanTop += cleaned + "\n";
 					}
 				}
 			}
@@ -1009,60 +1245,45 @@ public:
 				cleanTop.pop_back();
 			}
 
-			std::string cleanInline = "";
-			if(!inlineComment.empty())
+			std::string cleanInline;
+			if(!inlineComments[ei].empty())
 			{
-				std::string c = std::move(inlineComment);
-				if(c.substr(0, 2) == "//")
-				{
-					c = c.substr(2);
-				}
-				else if(c.substr(0, 2) == "/*")
-				{
-					c = c.substr(2);
-					if(c.length() >= 2 && c.substr(c.length() - 2) == "*/")
-					{
-						c = c.substr(0, c.length() - 2);
-					}
-				}
-
-				std::istringstream iss(c);
+				std::istringstream iss(inlineComments[ei]);
 				std::string line;
-				std::vector<std::string> lines;
 				while(std::getline(iss, line))
 				{
-					std::string trimmed = TrimString(line);
-					if(!trimmed.empty())
+					const std::string textLine = CleanRawCommentLine(line);
+					if(textLine.empty()) continue;
+					const std::string cleaned = CleanDoxygenLine(textLine, S);
+					if(!cleaned.empty())
 					{
-						if(trimmed[0] == '*') trimmed = TrimString(trimmed.substr(1));
-						if(!trimmed.empty())
-						{
-							static const std::regex separatorRegex("^[=\\-*#~]+$");
-							if(!std::regex_match(trimmed, separatorRegex))
-							{
-								lines.push_back(trimmed);
-							}
-						}
+						cleanInline += cleaned + "\n";
 					}
 				}
-				for(const auto& l : lines)
+				if(!cleanInline.empty() && cleanInline.back() == '\n')
 				{
-					cleanInline += l + "\n";
+					cleanInline.pop_back();
 				}
-				if(!cleanInline.empty()) cleanInline.pop_back();
 			}
 
-			e.comment.clear();
-			if(!cleanTop.empty()) e.comment += cleanTop;
+			auto& outEntity = entities[ei];
+			outEntity.comment.clear();
+			if(!cleanTop.empty()) outEntity.comment += cleanTop;
 			if(!cleanInline.empty())
 			{
-				if(!e.comment.empty()) e.comment += "\n";
-				e.comment += cleanInline;
+				if(!outEntity.comment.empty()) outEntity.comment += "\n";
+				outEntity.comment += cleanInline;
 			}
 		}
 	}
+
 };
 
+/// @brief Формирует итоговый Markdown-текст брифа.
+/// @param filePath Имя файла для заголовка.
+/// @param entities Список сущностей.
+/// @param S Строки локализации.
+/// @return Текст брифа.
 std::string GenerateMarkdown(const std::string& filePath, const std::vector<BriefEntity>& entities, const Strings& S)
 {
 	std::stringstream md;
@@ -1074,7 +1295,7 @@ std::string GenerateMarkdown(const std::string& filePath, const std::vector<Brie
 
 		std::string hashes = "#";
 		if(e.type == S.methodType || e.type == S.fieldType ||
-			e.type == S.getterType || e.type == S.setterType)
+			e.type == S.enumeratorType || e.type == S.getterType || e.type == S.setterType)
 		{
 			hashes = "##";
 		}
@@ -1106,6 +1327,10 @@ std::string GenerateMarkdown(const std::string& filePath, const std::vector<Brie
 	return md.str();
 }
 
+/// @brief Точка входа: разбор аргументов, парсинг файла и запись брифа.
+/// @param argc Количество аргументов.
+/// @param argv Аргументы командной строки.
+/// @return 0 при успехе, 1 при ошибке.
 int main(int argc, char* argv[])
 {
 	std::setlocale(LC_ALL, ".65001");
@@ -1194,7 +1419,7 @@ int main(int argc, char* argv[])
 		TSParser* parser = ts_parser_new();
 		ts_parser_set_language(parser, lang);
 
-		TSTree* tree = ts_parser_parse_string(parser, nullptr, code.c_str(), code.size());
+		TSTree* tree = ts_parser_parse_string(parser, nullptr, code.c_str(), static_cast<uint32_t>(code.size()));
 		TSNode rootNode = ts_tree_root_node(tree);
 
 		BriefGenerator gen(S);

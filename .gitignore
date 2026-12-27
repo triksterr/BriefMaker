@@ -49,6 +49,7 @@ node_modules/
 doc/code/
 .briefs/
 *.brief.md
+!tests/expected/**
 doc/file_structure.md.bak
 
 # Портативный awk из utils/txtEdit (исключение из общего *.exe)

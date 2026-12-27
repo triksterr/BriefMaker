@@ -1297,8 +1297,6 @@ C:/Users/Alex/Documents/prog/BriefMaker
 +---tasks
 |   |   !TODO.md
 |   |   README.md								# [RO]
-|   |   T-002-pvs-fixes-log.md
-|   |   T-002-pvs-fixes.md
 |   |   T-003-fix-cpp-comments-log.md
 |   |   T-003-fix-cpp-comments.md
 |   |   T-004-js-parity-log.md
@@ -1311,6 +1309,8 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |           .gitkeep
 |           T-001-harness-setup-log.md
 |           T-001-harness-setup.md
+|           T-002-pvs-fixes-log.md
+|           T-002-pvs-fixes.md
 |           
 +---tests
 |   |   !tests.md
@@ -1322,6 +1322,61 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   |   test_js.js
 |   |   test_js.js.brief.md
 |   |   
+|   +---cases
+|   |   |   comments.cpp
+|   |   |   comments.h
+|   |   |   edge_cases.h
+|   |   |   structures.cpp
+|   |   |   structures.h
+|   |   |   
+|   |   +---mylogger
+|   |           BlockBuffer.h
+|   |           ClipboardMonitor.cpp
+|   |           EventQueue.h
+|   |           KeyboardHook.h
+|   |           KeyConverter.h
+|   |           LogFile.cpp
+|   |           LogFile.h
+|   |           LogPath.h
+|   |           WriterCore.h
+|   |           
+|   +---expected
+|   |   +---en
+|   |   |   |   comments.cpp.brief.md
+|   |   |   |   comments.h.brief.md
+|   |   |   |   edge_cases.h.brief.md
+|   |   |   |   structures.cpp.brief.md
+|   |   |   |   structures.h.brief.md
+|   |   |   |   
+|   |   |   +---mylogger
+|   |   |           BlockBuffer.h.brief.md
+|   |   |           ClipboardMonitor.cpp.brief.md
+|   |   |           EventQueue.h.brief.md
+|   |   |           KeyboardHook.h.brief.md
+|   |   |           KeyConverter.h.brief.md
+|   |   |           LogFile.cpp.brief.md
+|   |   |           LogFile.h.brief.md
+|   |   |           LogPath.h.brief.md
+|   |   |           WriterCore.h.brief.md
+|   |   |           
+|   |   +---ru
+|   |       |   comments.cpp.brief.md
+|   |       |   comments.h.brief.md
+|   |       |   edge_cases.h.brief.md
+|   |       |   structures.cpp.brief.md
+|   |       |   structures.h.brief.md
+|   |       |   
+|   |       +---mylogger
+|   |               BlockBuffer.h.brief.md
+|   |               ClipboardMonitor.cpp.brief.md
+|   |               EventQueue.h.brief.md
+|   |               KeyboardHook.h.brief.md
+|   |               KeyConverter.h.brief.md
+|   |               LogFile.cpp.brief.md
+|   |               LogFile.h.brief.md
+|   |               LogPath.h.brief.md
+|   |               WriterCore.h.brief.md
+|   |               
 |   +---test_prj
 |       |   run-tests.ps1
 |       |   
