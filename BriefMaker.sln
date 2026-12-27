@@ -1,0 +1,53 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BriefMaker", "vs\BriefMaker.vcxproj", "{A06A9679-CFD6-3080-8F74-1B083CEF0E27}"
+	ProjectSection(ProjectDependencies) = postProject
+		{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB} = {254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}
+		{1F55A146-1D5F-355E-A267-69EA1A81401A} = {1F55A146-1D5F-355E-A267-69EA1A81401A}
+		{300C0EA2-F0E3-3D41-9D52-4CF631E270A8} = {300C0EA2-F0E3-3D41-9D52-4CF631E270A8}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tree-sitter-core", "vs\tree-sitter-core.vcxproj", "{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tree-sitter-cpp", "vs\tree-sitter-cpp.vcxproj", "{1F55A146-1D5F-355E-A267-69EA1A81401A}"
+	ProjectSection(ProjectDependencies) = postProject
+		{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB} = {254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tree-sitter-javascript", "vs\tree-sitter-javascript.vcxproj", "{300C0EA2-F0E3-3D41-9D52-4CF631E270A8}"
+	ProjectSection(ProjectDependencies) = postProject
+		{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB} = {254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A06A9679-CFD6-3080-8F74-1B083CEF0E27}.Debug|x64.ActiveCfg = Debug|x64
+		{A06A9679-CFD6-3080-8F74-1B083CEF0E27}.Debug|x64.Build.0 = Debug|x64
+		{A06A9679-CFD6-3080-8F74-1B083CEF0E27}.Release|x64.ActiveCfg = Release|x64
+		{A06A9679-CFD6-3080-8F74-1B083CEF0E27}.Release|x64.Build.0 = Release|x64
+		{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}.Debug|x64.ActiveCfg = Debug|x64
+		{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}.Debug|x64.Build.0 = Debug|x64
+		{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}.Release|x64.ActiveCfg = Release|x64
+		{254F2EA0-4A36-3055-9ADB-0A29EDAFD7DB}.Release|x64.Build.0 = Release|x64
+		{1F55A146-1D5F-355E-A267-69EA1A81401A}.Debug|x64.ActiveCfg = Debug|x64
+		{1F55A146-1D5F-355E-A267-69EA1A81401A}.Debug|x64.Build.0 = Debug|x64
+		{1F55A146-1D5F-355E-A267-69EA1A81401A}.Release|x64.ActiveCfg = Release|x64
+		{1F55A146-1D5F-355E-A267-69EA1A81401A}.Release|x64.Build.0 = Release|x64
+		{300C0EA2-F0E3-3D41-9D52-4CF631E270A8}.Debug|x64.ActiveCfg = Debug|x64
+		{300C0EA2-F0E3-3D41-9D52-4CF631E270A8}.Debug|x64.Build.0 = Debug|x64
+		{300C0EA2-F0E3-3D41-9D52-4CF631E270A8}.Release|x64.ActiveCfg = Release|x64
+		{300C0EA2-F0E3-3D41-9D52-4CF631E270A8}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B5D9D059-F0BE-3A2E-883F-376AE9CE0451}
+	EndGlobalSection
+EndGlobal

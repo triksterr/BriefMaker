@@ -50,3 +50,7 @@ doc/code/
 .briefs/
 *.brief.md
 doc/file_structure.md.bak
+
+# Портативный awk из utils/txtEdit (исключение из общего *.exe)
+!utils/txtEdit/awk/*.exe
+!utils/txtEdit/awk/lib/*.exe

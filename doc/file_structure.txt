@@ -5,6 +5,7 @@ C:.
 |   .gitignore
 |   .gitmodules
 |   AGENTS.md
+|   BriefMaker.sln
 |   CMakeLists.txt
 |   CMakeSettings.json
 |   prj_path.bat
@@ -39,9 +40,44 @@ C:.
 |       \---task-workflow
 |               SKILL.md
 |               
++---.vs
+|   |   CMake Overview
+|   |   ProjectSettings.json
+|   |   slnx.sqlite
+|   |   VSWorkspaceState.json
+|   |   
+|   \---BriefMaker
+|       +---FileContentIndex
+|       |       0bbb1baa-fe29-4e30-b615-5f1bc43b681b.vsidx
+|       |       12ca6c09-aae4-4a22-a85b-f7ea474ff3be.vsidx
+|       |       36031b37-cba7-47a7-a888-4475c824c11e.vsidx
+|       |       5a32ce77-2b8b-478b-98ec-7d19789a883f.vsidx
+|       |       e348a69c-c1d5-47d4-adc0-babcbbac914b.vsidx
+|       |       
+|       \---v17
+|           |   Browse.VC.db
+|           |   Browse.VC.db-shm
+|           |   Browse.VC.db-wal
+|           |   DocumentLayout.backup.json
+|           |   DocumentLayout.json
+|           |   
+|           +---ipch
+|           |   \---AutoPCH
+|           |       +---16e30e43911fdf44
+|           |       |       VCTMP24568_802898.MAIN.00000000.ipch
+|           |       |       
+|           |       \---72ba3776e19cca1a
+|           |               MAIN.ipch
+|           |               
+|           \---TestStore
+|               \---0
+|                       000.testlog
+|                       testlog.manifest
+|                       
 +---build
 |   |   ALL_BUILD.vcxproj
 |   |   ALL_BUILD.vcxproj.filters
+|   |   answers_newconfig.txt
 |   |   BriefMaker.sln
 |   |   BriefMaker.vcxproj
 |   |   BriefMaker.vcxproj.filters
@@ -175,10 +211,13 @@ C:.
 |   |       BriefMaker.exp
 |   |       BriefMaker.lib
 |   |       BriefMaker.pdb
+|   |       tree-sitter-core.idb
 |   |       tree-sitter-core.lib
 |   |       tree-sitter-core.pdb
+|   |       tree-sitter-cpp.idb
 |   |       tree-sitter-cpp.lib
 |   |       tree-sitter-cpp.pdb
+|   |       tree-sitter-javascript.idb
 |   |       tree-sitter-javascript.lib
 |   |       tree-sitter-javascript.pdb
 |   |       
@@ -186,6 +225,10 @@ C:.
 |   |       build_Debug.log
 |   |       build_Release.log
 |   |       configure.log
+|   |       pvs_Debug.plog
+|   |       pvs_Release.plog
+|   |       pvs_Release.plog.txt
+|   |       pvs_Release_test.plog
 |   |       test_Debug.log
 |   |       test_Release.log
 |   |       
@@ -193,9 +236,13 @@ C:.
 |   |       BriefMaker.exe
 |   |       BriefMaker.exp
 |   |       BriefMaker.lib
+|   |       BriefMaker.pdb
 |   |       tree-sitter-core.lib
+|   |       tree-sitter-core.pdb
 |   |       tree-sitter-cpp.lib
+|   |       tree-sitter-cpp.pdb
 |   |       tree-sitter-javascript.lib
+|   |       tree-sitter-javascript.pdb
 |   |       
 |   +---test_tmp
 |   |   +---cpp
@@ -313,6 +360,133 @@ C:.
 |   |               Lib.command.1.tlog
 |   |               tree-sitter-javascript.lastbuildstate
 |   |               
+|   +---vs
+|   |   \---obj
+|   |       +---BriefMaker
+|   |       |   +---Debug
+|   |       |   |   |   BriefMaker.exe.recipe
+|   |       |   |   |   BriefMaker.ilk
+|   |       |   |   |   main.obj
+|   |       |   |   |   vc143.pdb
+|   |       |   |   |   
+|   |       |   |   \---BriefMaker.tlog
+|   |       |   |           BriefMaker.lastbuildstate
+|   |       |   |           CL.command.1.tlog
+|   |       |   |           Cl.items.tlog
+|   |       |   |           CL.read.1.tlog
+|   |       |   |           CL.write.1.tlog
+|   |       |   |           link.command.1.tlog
+|   |       |   |           link.read.1.tlog
+|   |       |   |           link.secondary.1.tlog
+|   |       |   |           link.write.1.tlog
+|   |       |   |           
+|   |       |   \---Release
+|   |       |       |   BriefMaker.exe.recipe
+|   |       |       |   main.obj
+|   |       |       |   vc143.pdb
+|   |       |       |   
+|   |       |       \---BriefMaker.tlog
+|   |       |               BriefMaker.lastbuildstate
+|   |       |               CL.command.1.tlog
+|   |       |               Cl.items.tlog
+|   |       |               CL.read.1.tlog
+|   |       |               CL.write.1.tlog
+|   |       |               link.command.1.tlog
+|   |       |               link.read.1.tlog
+|   |       |               link.secondary.1.tlog
+|   |       |               link.write.1.tlog
+|   |       |               
+|   |       +---tree-sitter-core
+|   |       |   +---Debug
+|   |       |   |   |   lib.obj
+|   |       |   |   |   tree-sitter-core.lib.recipe
+|   |       |   |   |   
+|   |       |   |   \---tree-sitter-core.tlog
+|   |       |   |           CL.command.1.tlog
+|   |       |   |           Cl.items.tlog
+|   |       |   |           CL.read.1.tlog
+|   |       |   |           CL.write.1.tlog
+|   |       |   |           Lib-link.read.1.tlog
+|   |       |   |           Lib-link.write.1.tlog
+|   |       |   |           Lib.command.1.tlog
+|   |       |   |           tree-sitter-core.lastbuildstate
+|   |       |   |           
+|   |       |   \---Release
+|   |       |       |   lib.obj
+|   |       |       |   tree-sitter-core.lib.recipe
+|   |       |       |   
+|   |       |       \---tree-sitter-core.tlog
+|   |       |               CL.command.1.tlog
+|   |       |               Cl.items.tlog
+|   |       |               CL.read.1.tlog
+|   |       |               CL.write.1.tlog
+|   |       |               Lib-link.read.1.tlog
+|   |       |               Lib-link.write.1.tlog
+|   |       |               Lib.command.1.tlog
+|   |       |               tree-sitter-core.lastbuildstate
+|   |       |               
+|   |       +---tree-sitter-cpp
+|   |       |   +---Debug
+|   |       |   |   |   parser.obj
+|   |       |   |   |   scanner.obj
+|   |       |   |   |   tree-sitter-cpp.lib.recipe
+|   |       |   |   |   
+|   |       |   |   \---tree-sitter-cpp.tlog
+|   |       |   |           CL.command.1.tlog
+|   |       |   |           Cl.items.tlog
+|   |       |   |           CL.read.1.tlog
+|   |       |   |           CL.write.1.tlog
+|   |       |   |           Lib-link.read.1.tlog
+|   |       |   |           Lib-link.write.1.tlog
+|   |       |   |           Lib.command.1.tlog
+|   |       |   |           tree-sitter-cpp.lastbuildstate
+|   |       |   |           
+|   |       |   \---Release
+|   |       |       |   parser.obj
+|   |       |       |   scanner.obj
+|   |       |       |   tree-sitter-cpp.lib.recipe
+|   |       |       |   
+|   |       |       \---tree-sitter-cpp.tlog
+|   |       |               CL.command.1.tlog
+|   |       |               Cl.items.tlog
+|   |       |               CL.read.1.tlog
+|   |       |               CL.write.1.tlog
+|   |       |               Lib-link.read.1.tlog
+|   |       |               Lib-link.write.1.tlog
+|   |       |               Lib.command.1.tlog
+|   |       |               tree-sitter-cpp.lastbuildstate
+|   |       |               
+|   |       \---tree-sitter-javascript
+|   |           +---Debug
+|   |           |   |   parser.obj
+|   |           |   |   scanner.obj
+|   |           |   |   tree-sitter-javascript.lib.recipe
+|   |           |   |   
+|   |           |   \---tree-sit.300C0EA2.tlog
+|   |           |           CL.command.1.tlog
+|   |           |           Cl.items.tlog
+|   |           |           CL.read.1.tlog
+|   |           |           CL.write.1.tlog
+|   |           |           Lib-link.read.1.tlog
+|   |           |           Lib-link.write.1.tlog
+|   |           |           Lib.command.1.tlog
+|   |           |           tree-sitter-javascript.lastbuildstate
+|   |           |           
+|   |           \---Release
+|   |               |   parser.obj
+|   |               |   scanner.obj
+|   |               |   tree-sitter-javascript.lib.recipe
+|   |               |   
+|   |               \---tree-sit.300C0EA2.tlog
+|   |                       CL.command.1.tlog
+|   |                       Cl.items.tlog
+|   |                       CL.read.1.tlog
+|   |                       CL.write.1.tlog
+|   |                       Lib-link.read.1.tlog
+|   |                       Lib-link.write.1.tlog
+|   |                       Lib.command.1.tlog
+|   |                       tree-sitter-javascript.lastbuildstate
+|   |                       
 |   \---x64
 |       +---Debug
 |       |   +---ALL_BUILD
@@ -353,14 +527,17 @@ C:.
 |                       ZERO_CHECK.lastbuildstate
 |                       
 +---doc
-|       !fs.bat
-|       Coding_rules.md
-|       file_structure.md
-|       file_structure.md.bak
-|       file_structure.txt
-|       prj_path.txt
-|       todo.md
-|       
+|   |   !fs.bat
+|   |   Coding_rules.md
+|   |   file_structure.md
+|   |   file_structure.md.bak
+|   |   file_structure.txt
+|   |   prj_path.txt
+|   |   todo.md
+|   |   
+|   \---code
+|           main.cpp.brief.md
+|           
 +---get_doc_from_code
 |       get_doc_from_code.bat
 |       get_doc_from_code.js
@@ -1924,10 +2101,10 @@ C:.
 |       |   |           \---reply
 |       |   |                   cache-v2-49a46dd906b440d2baae.json
 |       |   |                   cmakeFiles-v1-b04f6c48d78cb0574185.json
-|       |   |                   codemodel-v2-77d8985f80e314a62bed.json
+|       |   |                   codemodel-v2-2810a07201999d6a0419.json
 |       |   |                   directory-.-Debug-d0094a50bb2071803777.json
-|       |   |                   index-2026-11-25T13-34-40-0891.json
-|       |   |                   target-BriefMaker-Debug-e21bdba4429c28a2d9c0.json
+|       |   |                   index-2026-12-27T00-28-36-0358.json
+|       |   |                   target-BriefMaker-Debug-91ab60dfd265a12e090a.json
 |       |   |                   target-tree-sitter-core-Debug-5fc4d6f846a0aeb66265.json
 |       |   |                   target-tree-sitter-cpp-Debug-e4de3ab3895fda33857d.json
 |       |   |                   target-tree-sitter-javascript-Debug-a158a2ade66e77a7801f.json
@@ -2132,18 +2309,20 @@ C:.
 +---tasks
 |   |   !TODO.md
 |   |   README.md
-|   |   T-001-harness-setup-log.md
-|   |   T-001-harness-setup.md
-|   |   T-002-fix-cpp-comments-log.md
-|   |   T-002-fix-cpp-comments.md
-|   |   T-003-js-parity-log.md
-|   |   T-003-js-parity.md
+|   |   T-002-pvs-fixes-log.md
+|   |   T-002-pvs-fixes.md
+|   |   T-003-fix-cpp-comments-log.md
+|   |   T-003-fix-cpp-comments.md
+|   |   T-004-js-parity-log.md
+|   |   T-004-js-parity.md
 |   |   _log-template.md
 |   |   _task-template.md
 |   |   _todo-template.md
 |   |   
 |   \---old
 |           .gitkeep
+|           T-001-harness-setup-log.md
+|           T-001-harness-setup.md
 |           
 +---tests
 |   |   !tests.md
@@ -2499,109 +2678,115 @@ C:.
 |                                       array.h
 |                                       parser.h
 |                                       
-\---utils
-    |   !briefs.bat
-    |   .briefmaker_ex.json
-    |   all-briefs.bat
-    |   all-briefs.ps1
-    |   BriefMaker.bat
-    |   BriefMaker.exe
-    |   del-briefs.bat
-    |   new-config.bat
-    |   
-    +---common
-    |       gen_file_structure.cmd
-    |       gen_file_structure.md
-    |       gen_file_structure.py
-    |       make_file_structure.bat
-    |       
-    +---mass
-    |       mass-op.ps1
-    |       mass.bat
-    |       README.md
-    |       
-    \---txtEdit
-        |   addfile.bat
-        |   addline.bat
-        |   addtxt.bat
-        |   cf.bat
-        |   delline.bat
-        |   find-line.bat
-        |   find-ln.bat
-        |   find-pos.bat
-        |   getline.bat
-        |   insline.bat
-        |   inslines.bat
-        |   instxt.bat
-        |   README.md
-        |   replace-m.bat
-        |   replace.bat
-        |   
-        +---awk
-        |   |   awk.exe
-        |   |   msys-2.0.dll
-        |   |   msys-gcc_s-seh-1.dll
-        |   |   msys-gmp-10.dll
-        |   |   msys-iconv-2.dll
-        |   |   msys-intl-8.dll
-        |   |   msys-mpfr-6.dll
-        |   |   msys-ncursesw6.dll
-        |   |   msys-readline8.dll
-        |   |   
-        |   +---etc
-        |   |       nsswitch.conf
-        |   |       
-        |   +---lib
-        |   |       grcat.exe
-        |   |       pwcat.exe
-        |   |       
-        |   \---usr
-        |       \---share
-        |           \---awk
-        |                   assert.awk
-        |                   bits2str.awk
-        |                   cliff_rand.awk
-        |                   ctime.awk
-        |                   ftrans.awk
-        |                   getopt.awk
-        |                   gettime.awk
-        |                   group.awk
-        |                   have_mpfr.awk
-        |                   inplace.awk
-        |                   intdiv0.awk
-        |                   isnumeric.awk
-        |                   join.awk
-        |                   libintl.awk
-        |                   noassign.awk
-        |                   ns_passwd.awk
-        |                   ord.awk
-        |                   passwd.awk
-        |                   processarray.awk
-        |                   quicksort.awk
-        |                   readable.awk
-        |                   readfile.awk
-        |                   rewind.awk
-        |                   round.awk
-        |                   shellquote.awk
-        |                   strtonum.awk
-        |                   tocsv.awk
-        |                   walkarray.awk
-        |                   zerofile.awk
-        |                   
-        \---scrs
-                addfile.awk
-                addline.awk
-                addtxt.awk
-                awk-f.bat
-                awk.bat
-                delline.awk
-                find-line.awk
-                find-ln.awk
-                find-pos.awk
-                getline.awk
-                insline.awk
-                inslines.awk
-                instxt.awk
-                replace-m.awk
-                replace.awk
-                
++---utils
+|   |   !briefs.bat
+|   |   .briefmaker_ex.json
+|   |   all-briefs.bat
+|   |   all-briefs.ps1
+|   |   BriefMaker.bat
+|   |   BriefMaker.exe
+|   |   del-briefs.bat
+|   |   new-config.bat
+|   |   
+|   +---common
+|   |       gen_file_structure.cmd
+|   |       gen_file_structure.md
+|   |       gen_file_structure.py
+|   |       make_file_structure.bat
+|   |       
+|   +---mass
+|   |       mass-op.ps1
+|   |       mass.bat
+|   |       README.md
+|   |       
+|   \---txtEdit
+|       |   addfile.bat
+|       |   addline.bat
+|       |   addtxt.bat
+|       |   cf.bat
+|       |   delline.bat
+|       |   find-line.bat
+|       |   find-ln.bat
+|       |   find-pos.bat
+|       |   getline.bat
+|       |   insline.bat
+|       |   inslines.bat
+|       |   instxt.bat
+|       |   README.md
+|       |   replace-m.bat
+|       |   replace.bat
+|       |   
+|       +---awk
+|       |   |   awk.exe
+|       |   |   msys-2.0.dll
+|       |   |   msys-gcc_s-seh-1.dll
+|       |   |   msys-gmp-10.dll
+|       |   |   msys-iconv-2.dll
+|       |   |   msys-intl-8.dll
+|       |   |   msys-mpfr-6.dll
+|       |   |   msys-ncursesw6.dll
+|       |   |   msys-readline8.dll
+|       |   |   
+|       |   +---etc
+|       |   |       nsswitch.conf
+|       |   |       
+|       |   +---lib
+|       |   |       grcat.exe
+|       |   |       pwcat.exe
+|       |   |       
+|       |   \---usr
+|       |       \---share
+|       |           \---awk
+|       |                   assert.awk
+|       |                   bits2str.awk
+|       |                   cliff_rand.awk
+|       |                   ctime.awk
+|       |                   ftrans.awk
+|       |                   getopt.awk
+|       |                   gettime.awk
+|       |                   group.awk
+|       |                   have_mpfr.awk
+|       |                   inplace.awk
+|       |                   intdiv0.awk
+|       |                   isnumeric.awk
+|       |                   join.awk
+|       |                   libintl.awk
+|       |                   noassign.awk
+|       |                   ns_passwd.awk
+|       |                   ord.awk
+|       |                   passwd.awk
+|       |                   processarray.awk
+|       |                   quicksort.awk
+|       |                   readable.awk
+|       |                   readfile.awk
+|       |                   rewind.awk
+|       |                   round.awk
+|       |                   shellquote.awk
+|       |                   strtonum.awk
+|       |                   tocsv.awk
+|       |                   walkarray.awk
+|       |                   zerofile.awk
+|       |                   
+|       \---scrs
+|               addfile.awk
+|               addline.awk
+|               addtxt.awk
+|               awk-f.bat
+|               awk.bat
+|               delline.awk
+|               find-line.awk
+|               find-ln.awk
+|               find-pos.awk
+|               getline.awk
+|               insline.awk
+|               inslines.awk
+|               instxt.awk
+|               replace-m.awk
+|               replace.awk
+|               
+\---vs
+        BriefMaker.vcxproj
+        tree-sitter-core.vcxproj
+        tree-sitter-cpp.vcxproj
+        tree-sitter-javascript.vcxproj
+        

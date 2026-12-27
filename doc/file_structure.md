@@ -11,13 +11,14 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |   .gitignore
 |   .gitmodules
 |   AGENTS.md							# Общие правила проекта для OpenCode.  [RO]
+|   BriefMaker.sln
 |   CMakeLists.txt
 |   CMakeSettings.json
 |   prj_path.bat						# Генерация файла с путём в корень проекта. [RO]
-|   README.md							# GitHub ReadMe проекта. 
+|   README.md							# GitHub ReadMe проекта.
 |   
-+---.github								# 
-|   +---workflows						# 	*GitHub Automation. 
++---.github								#
+|   +---workflows						# 	*GitHub Automation.
 |           release.yaml
 |           
 +---.opencode							# **harness OpenCode [RO]
@@ -46,13 +47,16 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |               SKILL.md
 |               
 +---doc
-|       !fs.bat									# [RO]
-|       Coding_rules.md							# [RO]
-|       file_structure.md						# [RO]
-|       file_structure.txt						# [RO]
-|       prj_path.txt							# [RO]
-|       todo.md									# [RO]
-|       
+|   |   !fs.bat									# [RO]
+|   |   Coding_rules.md							# [RO]
+|   |   file_structure.md						# [RO]
+|   |   file_structure.txt						# [RO]
+|   |   prj_path.txt							# [RO]
+|   |   todo.md									# [RO]
+|   |   
+|   +---code
+|           main.cpp.brief.md
+|           
 +---get_doc_from_code							# [RO]
 |       get_doc_from_code.bat
 |       get_doc_from_code.js
@@ -1293,18 +1297,20 @@ C:/Users/Alex/Documents/prog/BriefMaker
 +---tasks
 |   |   !TODO.md
 |   |   README.md								# [RO]
-|   |   T-001-harness-setup-log.md
-|   |   T-001-harness-setup.md
-|   |   T-002-fix-cpp-comments-log.md
-|   |   T-002-fix-cpp-comments.md
-|   |   T-003-js-parity-log.md
-|   |   T-003-js-parity.md
+|   |   T-002-pvs-fixes-log.md
+|   |   T-002-pvs-fixes.md
+|   |   T-003-fix-cpp-comments-log.md
+|   |   T-003-fix-cpp-comments.md
+|   |   T-004-js-parity-log.md
+|   |   T-004-js-parity.md
 |   |   _log-template.md						# [RO]
 |   |   _task-template.md						# [RO]
 |   |   _todo-template.md						# [RO]
 |   |   
 |   +---old
 |           .gitkeep
+|           T-001-harness-setup-log.md
+|           T-001-harness-setup.md
 |           
 +---tests
 |   |   !tests.md
@@ -1348,109 +1354,115 @@ C:/Users/Alex/Documents/prog/BriefMaker
 |                       package-lock.json
 |                       package.json
 |                       
-+---utils								# [RO]
-    |   !briefs.bat
-    |   .briefmaker_ex.json
-    |   all-briefs.bat
-    |   all-briefs.ps1
-    |   BriefMaker.bat
-    |   BriefMaker.exe
-    |   del-briefs.bat
-    |   new-config.bat
-    |   
-    +---common
-    |       gen_file_structure.cmd
-    |       gen_file_structure.md
-    |       gen_file_structure.py
-    |       make_file_structure.bat
-    |       
-    +---mass
-    |       mass-op.ps1
-    |       mass.bat
-    |       README.md
-    |       
-    +---txtEdit
-        |   addfile.bat
-        |   addline.bat
-        |   addtxt.bat
-        |   cf.bat
-        |   delline.bat
-        |   find-line.bat
-        |   find-ln.bat
-        |   find-pos.bat
-        |   getline.bat
-        |   insline.bat
-        |   inslines.bat
-        |   instxt.bat
-        |   README.md
-        |   replace-m.bat
-        |   replace.bat
-        |   
-        +---awk
-        |   |   awk.exe
-        |   |   msys-2.0.dll
-        |   |   msys-gcc_s-seh-1.dll
-        |   |   msys-gmp-10.dll
-        |   |   msys-iconv-2.dll
-        |   |   msys-intl-8.dll
-        |   |   msys-mpfr-6.dll
-        |   |   msys-ncursesw6.dll
-        |   |   msys-readline8.dll
-        |   |   
-        |   +---etc
-        |   |       nsswitch.conf
-        |   |       
-        |   +---lib
-        |   |       grcat.exe
-        |   |       pwcat.exe
-        |   |       
-        |   +---usr
-        |       +---share
-        |           +---awk
-        |                   assert.awk
-        |                   bits2str.awk
-        |                   cliff_rand.awk
-        |                   ctime.awk
-        |                   ftrans.awk
-        |                   getopt.awk
-        |                   gettime.awk
-        |                   group.awk
-        |                   have_mpfr.awk
-        |                   inplace.awk
-        |                   intdiv0.awk
-        |                   isnumeric.awk
-        |                   join.awk
-        |                   libintl.awk
-        |                   noassign.awk
-        |                   ns_passwd.awk
-        |                   ord.awk
-        |                   passwd.awk
-        |                   processarray.awk
-        |                   quicksort.awk
-        |                   readable.awk
-        |                   readfile.awk
-        |                   rewind.awk
-        |                   round.awk
-        |                   shellquote.awk
-        |                   strtonum.awk
-        |                   tocsv.awk
-        |                   walkarray.awk
-        |                   zerofile.awk
-        |                   
-        +---scrs
-                addfile.awk
-                addline.awk
-                addtxt.awk
-                awk-f.bat
-                awk.bat
-                delline.awk
-                find-line.awk
-                find-ln.awk
-                find-pos.awk
-                getline.awk
-                insline.awk
-                inslines.awk
-                instxt.awk
-                replace-m.awk
-                replace.awk
-                
++---utils											# [RO]
+|   |   !briefs.bat
+|   |   .briefmaker_ex.json
+|   |   all-briefs.bat
+|   |   all-briefs.ps1
+|   |   BriefMaker.bat
+|   |   BriefMaker.exe
+|   |   del-briefs.bat
+|   |   new-config.bat
+|   |   
+|   +---common
+|   |       gen_file_structure.cmd
+|   |       gen_file_structure.md
+|   |       gen_file_structure.py
+|   |       make_file_structure.bat
+|   |       
+|   +---mass
+|   |       mass-op.ps1
+|   |       mass.bat
+|   |       README.md
+|   |       
+|   +---txtEdit
+|       |   addfile.bat
+|       |   addline.bat
+|       |   addtxt.bat
+|       |   cf.bat
+|       |   delline.bat
+|       |   find-line.bat
+|       |   find-ln.bat
+|       |   find-pos.bat
+|       |   getline.bat
+|       |   insline.bat
+|       |   inslines.bat
+|       |   instxt.bat
+|       |   README.md
+|       |   replace-m.bat
+|       |   replace.bat
+|       |   
+|       +---awk
+|       |   |   awk.exe
+|       |   |   msys-2.0.dll
+|       |   |   msys-gcc_s-seh-1.dll
+|       |   |   msys-gmp-10.dll
+|       |   |   msys-iconv-2.dll
+|       |   |   msys-intl-8.dll
+|       |   |   msys-mpfr-6.dll
+|       |   |   msys-ncursesw6.dll
+|       |   |   msys-readline8.dll
+|       |   |   
+|       |   +---etc
+|       |   |       nsswitch.conf
+|       |   |       
+|       |   +---lib
+|       |   |       grcat.exe
+|       |   |       pwcat.exe
+|       |   |       
+|       |   +---usr
+|       |       +---share
+|       |           +---awk
+|       |                   assert.awk
+|       |                   bits2str.awk
+|       |                   cliff_rand.awk
+|       |                   ctime.awk
+|       |                   ftrans.awk
+|       |                   getopt.awk
+|       |                   gettime.awk
+|       |                   group.awk
+|       |                   have_mpfr.awk
+|       |                   inplace.awk
+|       |                   intdiv0.awk
+|       |                   isnumeric.awk
+|       |                   join.awk
+|       |                   libintl.awk
+|       |                   noassign.awk
+|       |                   ns_passwd.awk
+|       |                   ord.awk
+|       |                   passwd.awk
+|       |                   processarray.awk
+|       |                   quicksort.awk
+|       |                   readable.awk
+|       |                   readfile.awk
+|       |                   rewind.awk
+|       |                   round.awk
+|       |                   shellquote.awk
+|       |                   strtonum.awk
+|       |                   tocsv.awk
+|       |                   walkarray.awk
+|       |                   zerofile.awk
+|       |                   
+|       +---scrs
+|               addfile.awk
+|               addline.awk
+|               addtxt.awk
+|               awk-f.bat
+|               awk.bat
+|               delline.awk
+|               find-line.awk
+|               find-ln.awk
+|               find-pos.awk
+|               getline.awk
+|               insline.awk
+|               inslines.awk
+|               instxt.awk
+|               replace-m.awk
+|               replace.awk
+|               
++---vs
+        BriefMaker.vcxproj
+        tree-sitter-core.vcxproj
+        tree-sitter-cpp.vcxproj
+        tree-sitter-javascript.vcxproj
+        

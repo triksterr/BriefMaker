@@ -25,11 +25,12 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "BUILD=%ROOT%\build"
 set "LOGS=%BUILD%\logs"
 if not exist "%LOGS%" mkdir "%LOGS%"
-set "SLN=%BUILD%\BriefMaker.sln"
+set "SLN=%ROOT%\BriefMaker.sln"
+if not exist "%SLN%" set "SLN=%BUILD%\BriefMaker.sln"
 set "PLOG=%LOGS%\pvs_%CONFIG%.plog"
 
 if not exist "%SLN%" (
-    echo [ERROR] Solution not found: "%SLN%"
+    echo [ERROR] Solution not found: "%ROOT%\BriefMaker.sln" or "%BUILD%\BriefMaker.sln"
     echo [INFO] Run scripts\configure.bat first.
     exit /b 3
 )

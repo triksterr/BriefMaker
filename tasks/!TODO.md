@@ -12,9 +12,10 @@
 - Создание задач: Alex свободно; LLM — только с разрешения Alex.
 - В разделе `## Реестр` под каждой задачей указываются пары ссылок на её файлы (`T-NNN-slug.md` и `T-NNN-slug-log.md`): `file://<абсолютный_путь>` для Notepad++ и `//link:<абсолютный_путь>` для Comment Links в Visual Studio 2022. В разделах `## Долгосрочные идеи (P3)` и `## Архив` ссылки не указываются.
 - При переносе файлов задачи в `tasks/old/` пути ссылок обновляются на `tasks\old\...`, если задача остаётся в `## Реестр`; при переносе в `## Архив` ссылки удаляются.
-- Коммиты: атомарные, в `master`, после зелёной сборки и тестов; сообщение краткое и понятное; hash коммита указывается в логе задачи.
+- Коммиты: атомарные, в `master`, после положительного ревью (шаг 2) и зелёной сборки/тестов; сообщение краткое и понятное; hash коммита указывается в логе задачи.
+- Двухходовое завершение: шаг 1 (Worker) — build/test зелёные, статус `[~]`; шаг 2 (Reviewer) — отчёт в логе, `[?]` при успехе или `[!]` при замечаниях; `[x]` — только Alex.
 - Завершение задач и перенос в архив — только с разрешения Alex.
-- Правки реестра вносятся только с подтверждения Alex.
+- Правки реестра вносятся только с подтверждения Alex (переходы по протоколу `[~]`/`[?]`/`[!]` допустимы по результатам шагов).
 - Созданные Alex файлы и его правки не удалять и не перезаписывать без согласования.
 
 ## Статусы:
@@ -22,8 +23,8 @@
 |---|---|---|
 | `[ ]` | очередь | сформулирована, не начата |
 | `[>]` | в работе | выполняется: пишется код или дизайн |
-| `[~]` | тестирование | реализация готова, прогон/доводка тестов |
-| `[?]` | ожидает ревью | работа и тесты завершены, ждёт контроля |
+| `[~]` | тестирование | шаг 1 завершён: реализация готова, build/test зелёные, ждёт ревьюера |
+| `[?]` | ожидает ревью | шаг 2 завершён: ревью пройдено, ждёт контроля/приёмки Alex |
 | `[x]` | готово | контроль пройден, задача принята (только человеком) |
 | `[!]` | требует доработки | возвращена с ревью или после «готово» |
 | `[-]` | отложено | сознательно отложена |
@@ -38,30 +39,32 @@
 
 ---
 
-Активная задача: T-001-harness-setup
+Активная задача: T-002-pvs-fixes
 
 ## Реестр
-[>] T-001-harness-setup | P1 | Харнес, проектная обвязка и система задач | зависит: - | тест: -
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-001-harness-setup.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-001-harness-setup.md
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-001-harness-setup-log.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-001-harness-setup-log.md
+[?] T-002-pvs-fixes | P1 | Исправление 13 замечаний PVS-Studio по src/main.cpp | зависит: T-001-harness-setup | тест: +
+file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes.md
+//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes.md
+file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes-log.md
+//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-pvs-fixes-log.md
 
-[ ] T-002-fix-cpp-comments | P1 | Исправление C++: комментарии, namespace, шаблоны, enum + golden-тесты | зависит: T-001 | тест: -
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-fix-cpp-comments.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-fix-cpp-comments.md
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-fix-cpp-comments-log.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-002-fix-cpp-comments-log.md
+[ ] T-003-fix-cpp-comments | P1 | Исправление C++: комментарии, namespace, шаблоны, enum + комментарии в коде + golden-тесты | зависит: T-002-pvs-fixes | тест: -
+file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments.md
+//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments.md
+file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments-log.md
+//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments-log.md
 
-[ ] T-003-js-parity | P1 | Синхронизация JS-версии с C++ и parity-тесты | зависит: T-002 | тест: -
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-js-parity.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-js-parity.md
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-js-parity-log.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-js-parity-log.md
+[ ] T-004-js-parity | P1 | Синхронизация JS-версии с C++, комментарии в коде и parity-тесты | зависит: T-003-fix-cpp-comments | тест: -
+file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
+//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
+file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
+//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
 
 ## Долгосрочные идеи (P3)
-[ ] T-004-note-doxygen | P3 | Поддержка @note/@warning и других Doxygen-тегов в брифах | зависит: T-003 | тест: - | создана: 2026-12-26
-[ ] T-005-signature-whitespace | P3 | Косметика многострочных сигнатур: лишние пробелы после схлопывания | зависит: T-002 | тест: - | создана: 2026-12-26
-[ ] T-006-release-docs | P3 | Актуализация README и описания формата брифа после исправлений | зависит: T-003 | тест: - | создана: 2026-12-26
+[ ] T-005-config-save-issues | P3 | Новый new-config.bat / сохранение .briefmaker.json в all-briefs.ps1 (BOM, абсолютный root, интерактивный ввод) | зависит: T-004-js-parity | тест: - | создана: 2026-12-27
+[ ] T-006-note-doxygen | P3 | Поддержка @note/@warning и других Doxygen-тегов в брифах | зависит: T-004-js-parity | тест: - | создана: 2026-12-26
+[ ] T-007-signature-whitespace | P3 | Косметика многострочных сигнатур: лишние пробелы после схлопывания | зависит: T-003-fix-cpp-comments | тест: - | создана: 2026-12-26
+[ ] T-008-release-docs | P3 | Актуализация README и описания формата брифа после исправлений | зависит: T-004-js-parity | тест: - | создана: 2026-12-26
 
 ## Архив
+[x] T-001-harness-setup | P1 | Харнес, проектная обвязка и система задач | зависит: - | тест: + | Завершена: 27.12.2026
