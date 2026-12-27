@@ -1,0 +1,1 @@
+@%~dp0scrs/awk-f %~dp0scrs/addtxt.awk %*

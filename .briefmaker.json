@@ -1,0 +1,7 @@
+{
+  "root": "src",
+  "extensions": [".c", ".cpp", ".cc", ".h", ".hpp", ".js", ".jsx", ".ts"],
+  "ignore": ["old", "node_modules", "build", "out", "libs", ".git", ".briefs", ".vs", ".vscode"],
+  "lang": "ru",
+  "outDir": "../doc/code"
+}

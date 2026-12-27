@@ -32,3 +32,21 @@ _ReSharper*/
 out/
 #Nuget packages folder
 packages/
+
+# CMake / build
+build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+*.tlog
+*.tmp
+
+# Зависимости Node.js
+node_modules/
+
+# BriefMaker: сгенерированные брифы и структура
+doc/code/
+.briefs/
+*.brief.md
+doc/file_structure.md.bak
