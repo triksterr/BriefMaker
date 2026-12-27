@@ -39,26 +39,14 @@
 
 ---
 
-Активная задача: T-009-ctor-initializers
+Активная задача: T-004-js-parity
 
 ## Реестр
-[?] T-003-fix-cpp-comments | P1 | Исправление C++: комментарии, namespace, шаблоны, enum + комментарии в коде + golden-тесты | зависит: T-002-pvs-fixes | тест: +
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments.md
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments-log.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-003-fix-cpp-comments-log.md
-
-[ ] T-004-js-parity | P1 | Синхронизация JS-версии с C++, комментарии в коде и parity-тесты | зависит: T-003-fix-cpp-comments | тест: -
+[>] T-004-js-parity | P1 | Синхронизация JS-версии с C++, комментарии в коде и parity-тесты | зависит: T-003-fix-cpp-comments | тест: -
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
 //link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity.md
 file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
 //link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-004-js-parity-log.md
-
-[?] T-009-ctor-initializers | P2 | Исключение списка инициализации конструктора из сигнатуры брифа | зависит: T-003-fix-cpp-comments | тест: +
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers.md
-file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers-log.md
-//link:C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers-log.md
 
 ## Долгосрочные идеи (P3)
 [ ] T-005-config-save-issues | P3 | Новый new-config.bat / сохранение .briefmaker.json в all-briefs.ps1 (BOM, абсолютный root, интерактивный ввод) | зависит: T-004-js-parity | тест: - | создана: 2026-12-27
@@ -69,3 +57,5 @@ file://C:\Users\Alex\Documents\prog\BriefMaker\tasks\T-009-ctor-initializers-log
 ## Архив
 [x] T-001-harness-setup | P1 | Харнес, проектная обвязка и система задач | зависит: - | тест: + | Завершена: 27.12.2026
 [x] T-002-pvs-fixes | P1 | Исправление 13 замечаний PVS-Studio по src/main.cpp | выполнена: 2026-12-27
+[x] T-003-fix-cpp-comments | P1 | Исправление C++: комментарии, namespace, шаблоны, enum + комментарии в коде + golden-тесты | выполнена: 2026-12-27
+[x] T-009-ctor-initializers | P2 | Исключение списка инициализации конструктора из сигнатуры брифа | выполнена: 2026-12-27
